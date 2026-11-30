@@ -1,0 +1,53 @@
+name: test
+
+# Runs `pnpm verify` (format, check, unit tests, build, budgets, e2e) on every
+# push and pull request, the same steps follow-rocketh-releases.yml runs on a
+# bump. The template this site grows from ships no CI on purpose and asks each
+# project to wire `pnpm verify` into its own; this is that wiring.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.28.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm i --frozen-lockfile --ignore-scripts
+
+      # What `pnpm i` runs as `prepare` when scripts are on: the PWA icons and tags, and
+      # SvelteKit's generated files. Run here on its own, so no dependency's script runs.
+      - name: Prepare
+        run: pnpm --filter ./web run prepare
+
+      - name: Install Chromium for the e2e tests
+        run: pnpm --filter ./web exec playwright install --with-deps chromium
+
+      - name: Verify
+        run: pnpm verify
