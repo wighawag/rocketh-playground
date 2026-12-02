@@ -42,38 +42,38 @@ importers:
         specifier: 6.0.2
         version: 6.0.2(@codemirror/language@6.13.1)
       '@rocketh/core':
-        specifier: 0.26.1
-        version: 0.26.1(typescript@6.0.3)
+        specifier: 0.27.0
+        version: 0.27.0(typescript@6.0.3)
       '@rocketh/deploy':
-        specifier: 0.22.5
-        version: 0.22.5(typescript@6.0.3)
+        specifier: 0.22.6
+        version: 0.22.6(typescript@6.0.3)
       '@rocketh/diamond':
+        specifier: 0.20.6
+        version: 0.20.6(typescript@6.0.3)
+      '@rocketh/playground':
+        specifier: 0.2.3
+        version: 0.2.3(comlink@4.4.2)(rocketh@0.27.0(typescript@6.0.3))(typescript@6.0.3)
+      '@rocketh/proxy':
+        specifier: 0.22.1
+        version: 0.22.1(typescript@6.0.3)
+      '@rocketh/read-execute':
+        specifier: 0.23.2
+        version: 0.23.2(typescript@6.0.3)
+      '@rocketh/router':
+        specifier: 0.21.1
+        version: 0.21.1(typescript@6.0.3)
+      '@rocketh/signer':
         specifier: 0.20.5
         version: 0.20.5(typescript@6.0.3)
-      '@rocketh/playground':
-        specifier: 0.2.1
-        version: 0.2.1(comlink@4.4.2)(rocketh@0.26.4(typescript@6.0.3))(typescript@6.0.3)
-      '@rocketh/proxy':
-        specifier: 0.21.6
-        version: 0.21.6(typescript@6.0.3)
-      '@rocketh/read-execute':
-        specifier: 0.23.1
-        version: 0.23.1(typescript@6.0.3)
-      '@rocketh/router':
-        specifier: 0.21.0
-        version: 0.21.0(typescript@6.0.3)
-      '@rocketh/signer':
+      '@rocketh/unknown-signer':
         specifier: 0.20.4
         version: 0.20.4(typescript@6.0.3)
-      '@rocketh/unknown-signer':
-        specifier: 0.20.3
-        version: 0.20.3(typescript@6.0.3)
       '@rocketh/viem':
-        specifier: 0.20.5
-        version: 0.20.5(typescript@6.0.3)(viem@2.58.0(typescript@6.0.3))
+        specifier: 0.20.6
+        version: 0.20.6(typescript@6.0.3)(viem@2.58.0(typescript@6.0.3))
       '@rocketh/web':
-        specifier: 0.19.34
-        version: 0.19.34(rocketh@0.26.4(typescript@6.0.3))(typescript@6.0.3)
+        specifier: 0.20.0
+        version: 0.20.0(rocketh@0.27.0(typescript@6.0.3))(typescript@6.0.3)
       '@sveltejs/adapter-static':
         specifier: ^3.0.11
         version: 3.0.11(@sveltejs/kit@2.70.3(@sveltejs/vite-plugin-svelte@7.3.0(svelte@5.56.9)(vite@8.2.4(@types/node@26.2.0)(jiti@2.7.0)))(svelte@5.56.9)(typescript@6.0.3)(vite@8.2.4(@types/node@26.2.0)(jiti@2.7.0)))
@@ -141,8 +141,8 @@ importers:
         specifier: ^0.8.0
         version: 0.8.0(@types/node@26.2.0)
       rocketh:
-        specifier: 0.26.4
-        version: 0.26.4(typescript@6.0.3)
+        specifier: 0.27.0
+        version: 0.27.0(typescript@6.0.3)
       svelte:
         specifier: ^5.56.9
         version: 5.56.9
@@ -584,44 +584,44 @@ packages:
     peerDependencies:
       '@codemirror/language': ^6.0.0
 
-  '@rocketh/core@0.26.1':
-    resolution: {integrity: sha512-nvq4J8n0bV0TKECt26ZvMeQ5ZIv59xXjGmGGWoZucx4pG7sjOilcUF5eGY8txr7zoD5jYSa+6okkHEiBMFTVXw==}
+  '@rocketh/core@0.27.0':
+    resolution: {integrity: sha512-SnLwykZs5j1R65WFX+IQdCkwZk3vdE+ytI6JicgRBAeHhFPqUT0KyRQ5NFlHtSxA5UVKMZPgo8UZ8d1mbUKe1g==}
 
-  '@rocketh/deploy@0.22.5':
-    resolution: {integrity: sha512-cSs7kAKrfJ/ycmF3GNmyrvpk4rK82Laiq+IfcA/cYp/89BISvJA7w15CdaxU59nF1sttE6NEy345z+VN6V2vag==}
+  '@rocketh/deploy@0.22.6':
+    resolution: {integrity: sha512-wm4QG/ubYVy/5QIuyJHpfET/DeP67LEZByfMyaqejnDF9tB2Qib7ZrxoxnGTGqD+31eN9LcFShd4gEEnz3fMYw==}
 
-  '@rocketh/diamond@0.20.5':
-    resolution: {integrity: sha512-xhtxqklZWGy3YdEqVCwFMPD/4jvouEVB5AjCHQQMgXDKNpd0lAYrZ3+oB4Mle5BUzztVFg/B3Kd/jNTxYtb72g==}
+  '@rocketh/diamond@0.20.6':
+    resolution: {integrity: sha512-e1DtF2JA9uebRTl0uW0HtSHnrZgHgIU+twS4iaexAHc0nvZroI+FyAMHE4e3U6F5qMm/yCK8OH75Ta9t1HR1FA==}
 
-  '@rocketh/playground@0.2.1':
-    resolution: {integrity: sha512-XVnnGnxp236RCRXWi0n3MfbPLXu1yQfkykOrSt/va5/vi0dXb7WuhY4RfLrORzPjnGgvQzDKPMzrUjptqNbZIA==}
+  '@rocketh/playground@0.2.3':
+    resolution: {integrity: sha512-4pLJeie3Eo0m0x88hSqH3hk4FpTZWl92UBywzpgQ3In9W3ZjX+9nTaQdPYSuRWwfPn40PKPAnM6VRxwqALWnhw==}
     peerDependencies:
-      rocketh: ^0.26.4
+      rocketh: ^0.27.0
 
-  '@rocketh/proxy@0.21.6':
-    resolution: {integrity: sha512-6bpX5wJa4hOy6OPWiSzakPOnmMTFuqjdFDDdaWsMRxcyej1HS/sPdcgVDf5Kk19l2mk3XmqWTdKTFoi2ZZ+2MQ==}
+  '@rocketh/proxy@0.22.1':
+    resolution: {integrity: sha512-hshE4pdtPC7PhFFUVSRhANGI3YkGid6lKqdK1Knzt0kgEPCNL2FxDAEok2HST6bhZtVSfoDWBMog96Kwl56hvg==}
 
-  '@rocketh/read-execute@0.23.1':
-    resolution: {integrity: sha512-3PGg1R38hCkSLbMIFpaocgxaJX1QSwiopFUuAu7agfLGVtMwB9tExupKt7+uKftDThnHf2EnSxIZsCfUhKG2jA==}
+  '@rocketh/read-execute@0.23.2':
+    resolution: {integrity: sha512-PW0XWzyKuCaBp2FZ6qvuaY7d9AZt79xIabSNKMMXLjU8a4gSnumzYa0mV9Jfuo+vaBvhhY2jrImZquZ+MlmDLQ==}
 
-  '@rocketh/router@0.21.0':
-    resolution: {integrity: sha512-KgkIeFYhDeOqsSaGfXTuVN5yDUN3dqLdfZA5jpDyvbEtIn8guDDOheGeMHYaOKkAtGVooVNs/tWQUAM+NPij4w==}
+  '@rocketh/router@0.21.1':
+    resolution: {integrity: sha512-bVRctG0gBj5VvpTRIvgHEt4IHcuSasLTx37IX9pmWZrmzBQvTTj3/84NdCAzsqOa61cFR6YNwSgOohpErCtFmw==}
 
-  '@rocketh/signer@0.20.4':
-    resolution: {integrity: sha512-7+T2f6Irl25uceex/H7DpbWIRDou0PUdAgeJE09odT8nlgwqNCco9AhWjusOLOk9Ijeko1SVogu8Wr2AMDrIFA==}
+  '@rocketh/signer@0.20.5':
+    resolution: {integrity: sha512-nftW1hTY5voOM6GzruHrkA7GFyAa8UyfC2gfCZ6BZ8odgugPtvXgFllrUskuB77krFej3vNLAmM7CqeMgSY3tw==}
 
-  '@rocketh/unknown-signer@0.20.3':
-    resolution: {integrity: sha512-pLO8P1kif6M/t4vjR2orgCVO0uc/9UurI2hn0OlNhPXX3AqyRsYN9fglVhkyhkM2EmNQCIXBnOOhG+YlGvRGAw==}
+  '@rocketh/unknown-signer@0.20.4':
+    resolution: {integrity: sha512-YfqnOo56PvWZXg8LLboyOeE2rV9cvxulCU9nwJZU1DRNKM6oH/uJtGKQPoc8rq4oTxcZDeqxyAg3ai7w7ZI/5A==}
 
-  '@rocketh/viem@0.20.5':
-    resolution: {integrity: sha512-Tu+weWrdLR/zR2RkB4IYufXSAQPRDk/g3L6NNMxmEIZvCyfRGymRiymuhHbx/shQz9xkPbqT6oDE1ugyBkbqAg==}
+  '@rocketh/viem@0.20.6':
+    resolution: {integrity: sha512-9css/mGkyGCkb/kbuNWe42IXiFBsA6YXCGhtTmNaihFELDHiD90ehL5QoqqA1TN1K+koYOHYpfOIzQOIl6V68g==}
     peerDependencies:
       viem: ^2.45.0
 
-  '@rocketh/web@0.19.34':
-    resolution: {integrity: sha512-r4ycodLNNhi10L275TRRlPXz8bJe8W2OrzDhtWyAyQ/Ld65EqNgdUtNeO2RUG+Su+F9D67XGT3e2L9MS7MPr8g==}
+  '@rocketh/web@0.20.0':
+    resolution: {integrity: sha512-5nQKKSrZKB2ZG5TcpxaMzkedbV16oHzFLh3xpeE85I6tvx/yK2o0zYOXalxaHFhVgEl8zYcqQO7jZF091BjHvQ==}
     peerDependencies:
-      rocketh: ^0.26.4
+      rocketh: ^0.27.0
 
   '@rolldown/binding-android-arm-eabi@1.2.5':
     resolution: {integrity: sha512-DLe/i+l8ynIBY7XEQ191TeZvCoowIGa18R+dIV30GW7DiOtp74i/xX8hs8GUjW5ARV7VZuie3d6AumSmCwbeRA==}
@@ -1544,8 +1544,8 @@ packages:
   revm-wasm@0.5.0:
     resolution: {integrity: sha512-UXufrg/6Pl3nmjH3PpMc5eTnu9fCiFjbPko5W9pTu+Sykz42voW9Kol+QBofGtcQ0nnV0nNmTFPbt4Yr6SZRkg==}
 
-  rocketh@0.26.4:
-    resolution: {integrity: sha512-FwINPMy/Wigj40SMTt/hMnq1YbDlmR02qIdNpDSOk2VrADxzapu/Ef9LeWwaWdmTQ/mjlKnru7VwxD4DqGEacg==}
+  rocketh@0.27.0:
+    resolution: {integrity: sha512-sC6tvjJje0/TYs/v3y9x4Wt06TkUGe3GBTAhmwhDtuySxRdDoyFKH8cE64ob0WpI1b/hypOicGrMYlntuquSgw==}
     engines: {node: '>=22.0.0'}
 
   rolldown@1.2.5:
@@ -2381,7 +2381,7 @@ snapshots:
       '@codemirror/language': 6.13.1
       '@lezer/highlight': 1.2.5
 
-  '@rocketh/core@0.26.1(typescript@6.0.3)':
+  '@rocketh/core@0.27.0(typescript@6.0.3)':
     dependencies:
       abitype: 1.3.0(typescript@6.0.3)
       eip-1193: 0.7.4
@@ -2394,9 +2394,9 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@rocketh/deploy@0.22.5(typescript@6.0.3)':
+  '@rocketh/deploy@0.22.6(typescript@6.0.3)':
     dependencies:
-      '@rocketh/core': 0.26.1(typescript@6.0.3)
+      '@rocketh/core': 0.27.0(typescript@6.0.3)
       abitype: 1.3.0(typescript@6.0.3)
       eip-1193: 0.7.4
       named-logs: 0.4.1
@@ -2408,11 +2408,11 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@rocketh/diamond@0.20.5(typescript@6.0.3)':
+  '@rocketh/diamond@0.20.6(typescript@6.0.3)':
     dependencies:
-      '@rocketh/core': 0.26.1(typescript@6.0.3)
-      '@rocketh/deploy': 0.22.5(typescript@6.0.3)
-      '@rocketh/read-execute': 0.23.1(typescript@6.0.3)
+      '@rocketh/core': 0.27.0(typescript@6.0.3)
+      '@rocketh/deploy': 0.22.6(typescript@6.0.3)
+      '@rocketh/read-execute': 0.23.2(typescript@6.0.3)
       abitype: 1.3.0(typescript@6.0.3)
       eip-1193: 0.7.4
       named-logs: 0.4.1
@@ -2424,16 +2424,16 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@rocketh/playground@0.2.1(comlink@4.4.2)(rocketh@0.26.4(typescript@6.0.3))(typescript@6.0.3)':
+  '@rocketh/playground@0.2.3(comlink@4.4.2)(rocketh@0.27.0(typescript@6.0.3))(typescript@6.0.3)':
     dependencies:
-      '@rocketh/core': 0.26.1(typescript@6.0.3)
-      '@rocketh/deploy': 0.22.5(typescript@6.0.3)
-      '@rocketh/proxy': 0.21.6(typescript@6.0.3)
-      '@rocketh/read-execute': 0.23.1(typescript@6.0.3)
-      '@rocketh/signer': 0.20.4(typescript@6.0.3)
-      '@rocketh/web': 0.19.34(rocketh@0.26.4(typescript@6.0.3))(typescript@6.0.3)
+      '@rocketh/core': 0.27.0(typescript@6.0.3)
+      '@rocketh/deploy': 0.22.6(typescript@6.0.3)
+      '@rocketh/proxy': 0.22.1(typescript@6.0.3)
+      '@rocketh/read-execute': 0.23.2(typescript@6.0.3)
+      '@rocketh/signer': 0.20.5(typescript@6.0.3)
+      '@rocketh/web': 0.20.0(rocketh@0.27.0(typescript@6.0.3))(typescript@6.0.3)
       eip-1193: 0.7.4
-      rocketh: 0.26.4(typescript@6.0.3)
+      rocketh: 0.27.0(typescript@6.0.3)
       viem: 2.58.0(typescript@6.0.3)
       webevm: 0.10.0(comlink@4.4.2)
     transitivePeerDependencies:
@@ -2445,11 +2445,11 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@rocketh/proxy@0.21.6(typescript@6.0.3)':
+  '@rocketh/proxy@0.22.1(typescript@6.0.3)':
     dependencies:
-      '@rocketh/core': 0.26.1(typescript@6.0.3)
-      '@rocketh/deploy': 0.22.5(typescript@6.0.3)
-      '@rocketh/read-execute': 0.23.1(typescript@6.0.3)
+      '@rocketh/core': 0.27.0(typescript@6.0.3)
+      '@rocketh/deploy': 0.22.6(typescript@6.0.3)
+      '@rocketh/read-execute': 0.23.2(typescript@6.0.3)
       abitype: 1.3.0(typescript@6.0.3)
       eip-1193: 0.7.4
       named-logs: 0.4.1
@@ -2461,9 +2461,9 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@rocketh/read-execute@0.23.1(typescript@6.0.3)':
+  '@rocketh/read-execute@0.23.2(typescript@6.0.3)':
     dependencies:
-      '@rocketh/core': 0.26.1(typescript@6.0.3)
+      '@rocketh/core': 0.27.0(typescript@6.0.3)
       abitype: 1.3.0(typescript@6.0.3)
       eip-1193: 0.7.4
       named-logs: 0.4.1
@@ -2475,10 +2475,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@rocketh/router@0.21.0(typescript@6.0.3)':
+  '@rocketh/router@0.21.1(typescript@6.0.3)':
     dependencies:
-      '@rocketh/core': 0.26.1(typescript@6.0.3)
-      '@rocketh/deploy': 0.22.5(typescript@6.0.3)
+      '@rocketh/core': 0.27.0(typescript@6.0.3)
+      '@rocketh/deploy': 0.22.6(typescript@6.0.3)
       abitype: 1.3.0(typescript@6.0.3)
       eip-1193: 0.7.4
       named-logs: 0.4.1
@@ -2491,10 +2491,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@rocketh/signer@0.20.4(typescript@6.0.3)':
+  '@rocketh/signer@0.20.5(typescript@6.0.3)':
     dependencies:
       '@eip-1193/signer': 0.4.1(typescript@6.0.3)
-      '@rocketh/core': 0.26.1(typescript@6.0.3)
+      '@rocketh/core': 0.27.0(typescript@6.0.3)
       eip-1193: 0.7.4
     transitivePeerDependencies:
       - bufferutil
@@ -2503,9 +2503,9 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@rocketh/unknown-signer@0.20.3(typescript@6.0.3)':
+  '@rocketh/unknown-signer@0.20.4(typescript@6.0.3)':
     dependencies:
-      '@rocketh/core': 0.26.1(typescript@6.0.3)
+      '@rocketh/core': 0.27.0(typescript@6.0.3)
     transitivePeerDependencies:
       - bufferutil
       - mppx
@@ -2513,9 +2513,9 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@rocketh/viem@0.20.5(typescript@6.0.3)(viem@2.58.0(typescript@6.0.3))':
+  '@rocketh/viem@0.20.6(typescript@6.0.3)(viem@2.58.0(typescript@6.0.3))':
     dependencies:
-      '@rocketh/core': 0.26.1(typescript@6.0.3)
+      '@rocketh/core': 0.27.0(typescript@6.0.3)
       abitype: 1.3.0(typescript@6.0.3)
       eip-1193: 0.7.4
       named-logs: 0.4.1
@@ -2527,10 +2527,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@rocketh/web@0.19.34(rocketh@0.26.4(typescript@6.0.3))(typescript@6.0.3)':
+  '@rocketh/web@0.20.0(rocketh@0.27.0(typescript@6.0.3))(typescript@6.0.3)':
     dependencies:
-      '@rocketh/core': 0.26.1(typescript@6.0.3)
-      rocketh: 0.26.4(typescript@6.0.3)
+      '@rocketh/core': 0.27.0(typescript@6.0.3)
+      rocketh: 0.27.0(typescript@6.0.3)
     transitivePeerDependencies:
       - bufferutil
       - mppx
@@ -3227,10 +3227,10 @@ snapshots:
 
   revm-wasm@0.5.0: {}
 
-  rocketh@0.26.4(typescript@6.0.3):
+  rocketh@0.27.0(typescript@6.0.3):
     dependencies:
       '@eip-1193/jsonrpc-provider': 0.6.1
-      '@rocketh/core': 0.26.1(typescript@6.0.3)
+      '@rocketh/core': 0.27.0(typescript@6.0.3)
       abitype: 1.3.0(typescript@6.0.3)
       change-case: 5.4.4
       eip-1193: 0.7.4
