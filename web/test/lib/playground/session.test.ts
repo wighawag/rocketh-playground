@@ -114,6 +114,15 @@ const lines = (session: PlaygroundSession) =>
  */
 const SESSION_TEST_TIMEOUT = 60_000;
 
+/**
+ * How long a poll waits for what a session does in the background: a run reaching a script, the
+ * background compile's artifact types. vitest's default of 1 s is too short: a session's FIRST
+ * run (transpiling the scripts, loading rocketh in the runner, deploying Counter) takes 0.5 s to
+ * 1.5 s to reach a script on a developer machine, and more on GitHub's runner, where it timed out
+ * at 1,160 ms (runs 45553171140 and 47164172897). A later run takes about 0.1 s.
+ */
+const POLL = {timeout: 20_000};
+
 describe('a playground session', {timeout: SESSION_TEST_TIMEOUT}, () => {
 	it('boots, deploys the starting project, and shows its records', async () => {
 		const session = await started('a');
@@ -439,7 +448,7 @@ describe('a playground session', {timeout: SESSION_TEST_TIMEOUT}, () => {
 		session.edit('deploy/02_wait.ts', wait);
 		const running = session.deploy();
 		await expect
-			.poll(() => lines(session).includes('[script] waiting forever'))
+			.poll(() => lines(session).includes('[script] waiting forever'), POLL)
 			.toBe(true);
 		await session.reset();
 		expect(get(session).phase).toBe('running');
@@ -459,7 +468,7 @@ describe('a playground session', {timeout: SESSION_TEST_TIMEOUT}, () => {
 		);
 		const running = session.deploy();
 		await expect
-			.poll(() => lines(session).includes('[script] waiting forever'))
+			.poll(() => lines(session).includes('[script] waiting forever'), POLL)
 			.toBe(true);
 		expect(get(session).phase).toBe('running');
 		await session.stop();
@@ -516,7 +525,7 @@ describe('a playground session', {timeout: SESSION_TEST_TIMEOUT}, () => {
 		);
 		const running = session.deploy();
 		await expect
-			.poll(() => lines(session).includes('[script] waiting forever'))
+			.poll(() => lines(session).includes('[script] waiting forever'), POLL)
 			.toBe(true);
 		await expect(session.transact(async () => 'sent')).rejects.toThrow(
 			'The chain is busy (running the deploy scripts); nothing was sent.',
@@ -535,7 +544,9 @@ describe('a playground session', {timeout: SESSION_TEST_TIMEOUT}, () => {
 		const service = session.languageService()!;
 		const DEPLOY = 'deploy/01_deploy_counter.ts';
 		// the starting project, typed from the background compile's artifact types
-		await expect.poll(() => get(session).artifactTypes).toBeGreaterThan(0);
+		await expect
+			.poll(() => get(session).artifactTypes, POLL)
+			.toBeGreaterThan(0);
 		expect(await service.diagnostics(DEPLOY)).toEqual([]);
 
 		// Counter takes a start value; the script passes a number where viem wants a bigint
