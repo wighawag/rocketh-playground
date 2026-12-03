@@ -98,6 +98,13 @@
 				$projectDownload.status === 'building'}>Download</Button
 		>
 		<Button
+			data-testid="download-foundry"
+			variant="outline"
+			onclick={() => projectDownload.download($session.files, 'foundry')}
+			disabled={!canDownload($session.phase) ||
+				$projectDownload.status === 'building'}>Download for Foundry</Button
+		>
+		<Button
 			data-testid="share"
 			variant="outline"
 			onclick={() => projectShare.share($session.files)}

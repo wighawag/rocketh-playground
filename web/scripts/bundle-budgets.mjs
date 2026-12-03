@@ -41,11 +41,12 @@ export const BUDGETS = {
 	onDemand: {
 		// Share's encoder (with fflate), loaded on the first press.
 		'src/lib/playground/project/share-link.ts': m(12961, 6429, '2026-11-20'),
-		// Download's zip (with fflate), loaded on the first press.
+		// Download's zip (with fflate), loaded on the first press. Raised on 2026-12-03 for Download
+		//  for Foundry (its foundry.toml, forge test and README) and hardhat-deploy 2.6.0's template.
 		'src/lib/playground/project/export-project.ts': m(
-			15714,
-			7710,
-			'2026-11-20',
+			21955,
+			9811,
+			'2026-12-03',
 		),
 		'src/lib/components/playground/Contracts.svelte': m(
 			344034,

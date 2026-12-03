@@ -26,6 +26,7 @@ import {
 import {
 	exists,
 	filesBelow,
+	FORGE_STEPS,
 	installAndDeploy,
 	isolatedEnv,
 	readerEnv,
@@ -119,7 +120,8 @@ async function exportAndDeploy(
 ) {
 	const dir = join(root, 'projects', name);
 	const project = unpackZip(zipProject(files, options), dir);
-	return {project, outputs: await installAndDeploy(project, env)};
+	const steps = options?.flavour === 'foundry' ? FORGE_STEPS : undefined;
+	return {project, outputs: await installAndDeploy(project, env, steps)};
 }
 
 describe('the exported project', () => {
@@ -189,6 +191,41 @@ describe('the exported project', () => {
 		for (const name of ['@rocketh/router', '@rocketh/diamond'])
 			expect(pkg.devDependencies[name], name).toBe(PLAYGROUND_VERSIONS[name]);
 		expect(outputs['pnpm hardhat deploy']).toContain('Counter_Router');
+	});
+
+	it('installs, generates and forge-tests the starting project, downloaded for Foundry', async () => {
+		const {project, outputs} = await exportAndDeploy(
+			'foundry-starting',
+			startingProject(),
+			{flavour: 'foundry'},
+		);
+		for (const path of ['hardhat.config.ts', ...COUNTER_TESTS])
+			expect(exists(join(project, path)), path).toBe(false);
+		expect(exists(join(project, 'generated/solidity/Deployments.g.sol'))).toBe(
+			true,
+		);
+		// the forge test of the deployed Counter ran, and passed
+		const tested = outputs['forge test'];
+		expect(tested).toContain('test/Counter.t.sol:CounterTest');
+		expect(tested).toMatch(/3 tests passed, 0 failed/);
+	});
+
+	it("generates and forge-tests a bare link's project downloaded for Foundry: Greeter, without the Counter test", async () => {
+		const {project, outputs} = await exportAndDeploy(
+			'foundry-bare-greeter',
+			bareGreeter(),
+			{flavour: 'foundry'},
+		);
+		expect(exists(join(project, 'test/Counter.t.sol'))).toBe(false);
+		const generated = readFileSync(
+			join(project, 'generated/solidity/Deployments.g.sol'),
+			'utf8',
+		);
+		// an accessor for what the deploy scripts deployed, and none for the Counter they did not
+		expect(generated).toContain('function Greeter(Deployer deployer)');
+		expect(generated).not.toContain('function Counter(Deployer deployer)');
+		// no test file: forge finds nothing to run, and does not fail
+		expect(outputs['forge test']).toBeDefined();
 	});
 
 	it('fails naming the step when the export is broken', async () => {

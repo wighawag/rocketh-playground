@@ -18,7 +18,10 @@ import {
 } from '../../../src/lib/playground/project/template.js';
 import {
 	COUNTER_TESTS,
+	exportedForgePackageJson,
 	exportedPackageJson,
+	FORGE_PROJECT_NAME,
+	FORGE_ZIP_NAME,
 	exportedProject,
 	readmePreamble,
 	importedPackages,
@@ -33,6 +36,13 @@ import {
 	createProjectDownload,
 	downloadProject,
 } from '../../../src/lib/playground/project/download.js';
+import {
+	FORGE_COUNTER_TEST,
+	FORGE_FILES,
+	FORGE_LEFT_OUT,
+	FORGE_PROJECT_COMMANDS,
+} from '../../../src/lib/playground/project/forge-project.js';
+import solc from '../../../solc.json';
 import {TEST_KEYS} from '../../../src/lib/playground/runner/test-keys.js';
 import {
 	BARE_MODULE_NAMES,
@@ -360,6 +370,107 @@ describe('the downloaded project', () => {
 				x: '^1',
 			},
 		});
+	});
+});
+
+describe('the project downloaded for Foundry', () => {
+	const foundry = {flavour: 'foundry'} as const;
+
+	it("is the template less its Hardhat files, with forge's own and the reader's files", () => {
+		const files = exportedProject(startingProject(), foundry);
+		for (const path of FORGE_LEFT_OUT)
+			if (path !== 'README.md')
+				expect(files[path], path).not.toBe(TEMPLATE_FILES[path]);
+		expect(files['hardhat.config.ts']).toBeUndefined();
+		for (const path of COUNTER_TESTS) expect(files[path], path).toBeUndefined();
+		for (const [path, text] of Object.entries(FORGE_FILES))
+			expect(files[path], path).toBe(text);
+		for (const path of STARTING_PROJECT_PATHS)
+			expect(files[path], path).toBe(TEMPLATE_FILES[path]);
+		// forge builds the reader's contracts/ with the solc the playground compiled with
+		expect(files['foundry.toml']).toContain('src = "contracts"');
+		expect(files['foundry.toml']).toContain(`solc = "${solc.version}"`);
+		expect(files['foundry.toml']).toContain('use_literal_content = true');
+		// nothing in it names Hardhat's packages or a test key, and no record is in it
+		expect(files['rocketh/environment.ts']).not.toContain('hardhat');
+		expect(files['AGENTS.md']).toContain('Foundry');
+		expect(files['AGENTS.md']).not.toContain('hardhat-deploy v2');
+		const everything = Object.values(files).join('\n').toLowerCase();
+		for (const key of TEST_KEYS)
+			expect(everything).not.toContain(key.slice(2).toLowerCase());
+		expect(Object.keys(files).some((p) => p.startsWith('deployments'))).toBe(
+			false,
+		);
+	});
+
+	it("depends on @rocketh/forge at the playground's version, and on none of Hardhat's packages", () => {
+		const pkg = JSON.parse(
+			exportedProject(startingProject(), foundry)['package.json'],
+		) as PackageJson & {scripts: Record<string, string>; name: string};
+		expect(pkg.name).toBe(FORGE_PROJECT_NAME);
+		expect(pkg.devDependencies['@rocketh/forge']).toBe(
+			webSpecs['@rocketh/forge'],
+		);
+		for (const name of Object.keys(pkg.devDependencies)) {
+			expect(name).not.toBe('hardhat');
+			expect(name).not.toBe('hardhat-deploy');
+			expect(name.startsWith('@nomicfoundation/'), name).toBe(false);
+		}
+		expect(pkg.devDependencies.rocketh).toBe(webSpecs.rocketh);
+		expect(pkg.devDependencies['forge-std']).toBe(
+			templatePackage.devDependencies['forge-std'],
+		);
+		expect(Object.keys(pkg.devDependencies)).toEqual(
+			Object.keys(pkg.devDependencies).sort(),
+		);
+		expect(pkg.scripts.generate).toContain('rocketh-forge solidity');
+		expect(JSON.stringify(pkg)).not.toContain('workspace:');
+	});
+
+	it('refuses to make one when the playground pins no @rocketh/forge', () => {
+		expect(() =>
+			exportedForgePackageJson(TEMPLATE_FILES['package.json'], {}),
+		).toThrow(/@rocketh\/forge/);
+	});
+
+	it('names the commands in its README, and leaves the Counter test out once Counter changed', () => {
+		const start = exportedProject(startingProject(), foundry);
+		expect(start['README.md']).toContain(FORGE_PROJECT_COMMANDS);
+		expect(start['README.md']).toContain('MIT');
+		expect(start['README.md']).not.toContain('pnpm hardhat');
+		expect(start[FORGE_COUNTER_TEST]).toBe(FORGE_FILES[FORGE_COUNTER_TEST]);
+
+		const changed = startingProject();
+		changed['contracts/Counter.sol'] += '\n// changed\n';
+		const files = exportedProject(changed, foundry);
+		expect(files[FORGE_COUNTER_TEST]).toBeUndefined();
+		expect(files['README.md']).toContain(
+			`(\`${FORGE_COUNTER_TEST}\`) are left out because you changed`,
+		);
+
+		const bare = exportedProject(bareProject(), foundry);
+		expect(bare[FORGE_COUNTER_TEST]).toBeUndefined();
+		for (const path of COUNTER_SAMPLE_PATHS)
+			expect(bare[path], path).toBeUndefined();
+	});
+
+	it('saves the zip under its own name, in its own folder', async () => {
+		const saved: {blob: Blob; name: string}[] = [];
+		await downloadProject(
+			startingProject(),
+			(blob, name) => saved.push({blob, name}),
+			'foundry',
+		);
+		expect(saved[0].name).toBe(FORGE_ZIP_NAME);
+		const entries = unzipSync(
+			new Uint8Array(await saved[0].blob.arrayBuffer()),
+		);
+		expect(Object.keys(entries).length).toBeGreaterThan(0);
+		for (const path of Object.keys(entries))
+			expect(path.startsWith(`${FORGE_PROJECT_NAME}/`), path).toBe(true);
+		expect(strFromU8(entries[`${FORGE_PROJECT_NAME}/foundry.toml`])).toContain(
+			'src = "contracts"',
+		);
 	});
 });
 

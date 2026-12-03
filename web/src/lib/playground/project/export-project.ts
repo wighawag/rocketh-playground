@@ -12,6 +12,10 @@
  * records are never in it (their chain only existed in the tab), nor are the test keys (the runner
  * puts them into the config at run time, `runner/compose-config.ts`; no file holds them).
  *
+ * Download for Foundry (`flavour: 'foundry'`) exports the same files as a Foundry project instead,
+ * ready for `pnpm i && pnpm generate && forge test`: the template's Hardhat files and packages left
+ * out, `@rocketh/forge` added at the playground's version, and the files `forge-project.ts` lists.
+ *
  * Loaded on demand, when Download is pressed (`download.ts`): it brings fflate, which a first
  * visit does not need.
  */
@@ -24,10 +28,31 @@ import {
 	TEMPLATE_SOURCE,
 	type ProjectFiles,
 } from './template';
+import {
+	FORGE_COUNTER_TEST,
+	FORGE_FILES,
+	FORGE_GENERATE,
+	FORGE_LEFT_OUT,
+	FORGE_PACKAGE,
+	FORGE_PROJECT_COMMANDS,
+	forgeAgents,
+	isHardhatPackage,
+} from './forge-project';
+
+/** Which project Download makes: a hardhat-deploy one (the default), or a Foundry one. */
+export type ProjectFlavour = 'hardhat' | 'foundry';
 
 /** The name of the downloaded file, and of the folder it unzips to. */
 export const PROJECT_NAME = 'rocketh-playground-project';
 export const ZIP_NAME = `${PROJECT_NAME}.zip`;
+export const FORGE_PROJECT_NAME = 'rocketh-playground-foundry-project';
+export const FORGE_ZIP_NAME = `${FORGE_PROJECT_NAME}.zip`;
+
+/** The folder the zip of a `flavour` holds, and the zip's name. */
+export const projectName = (flavour: ProjectFlavour = 'hardhat') =>
+	flavour === 'foundry' ? FORGE_PROJECT_NAME : PROJECT_NAME;
+export const zipName = (flavour: ProjectFlavour = 'hardhat') =>
+	`${projectName(flavour)}.zip`;
 
 /** The commands the README names, as the spec words them. */
 export const PROJECT_COMMANDS =
@@ -65,6 +90,8 @@ export const PLAYGROUND_VERSIONS: Record<string, string> = Object.fromEntries(
 export type ExportOptions = {
 	/** Name to version; a package of the template found here gets this version. */
 	versions?: Record<string, string>;
+	/** Which project to make; `hardhat` when not given. */
+	flavour?: ProjectFlavour;
 };
 
 const DEPENDENCY_SECTIONS = [
@@ -157,6 +184,37 @@ export function exportedPackageJson(
 	return `${JSON.stringify(pkg, null, 2)}\n`;
 }
 
+/**
+ * The template's package.json for a Foundry project: Hardhat's packages (`isHardhatPackage`) left
+ * out, `@rocketh/forge` added at the version in `versions` (which must pin it), the scripts forge
+ * needs instead of Hardhat's, and then everything `exportedPackageJson` does.
+ */
+export function exportedForgePackageJson(
+	text: string,
+	versions: Record<string, string> = PLAYGROUND_VERSIONS,
+	imported: readonly string[] = [],
+): string {
+	if (!(FORGE_PACKAGE in versions))
+		throw new Error(
+			`the playground pins no ${FORGE_PACKAGE}, which a Foundry project needs`,
+		);
+	const pkg = JSON.parse(text) as Record<string, unknown>;
+	pkg.name = FORGE_PROJECT_NAME;
+	pkg.description =
+		'A Foundry project that deploys with rocketh, downloaded from the rocketh playground';
+	for (const section of DEPENDENCY_SECTIONS) {
+		const deps = pkg[section] as Record<string, string> | undefined;
+		if (!deps) continue;
+		for (const name of Object.keys(deps))
+			if (isHardhatPackage(name)) delete deps[name];
+	}
+	pkg.scripts = {generate: FORGE_GENERATE, test: 'forge test'};
+	return exportedPackageJson(JSON.stringify(pkg), versions, [
+		...imported,
+		FORGE_PACKAGE,
+	]);
+}
+
 /** `a`, `a` and `b`, or `a`, `b` and `c`, each in backticks. */
 function pathList(paths: readonly string[]): string {
 	const quoted = paths.map((p) => `\`${p}\``);
@@ -173,18 +231,34 @@ function pathList(paths: readonly string[]): string {
 export function readmePreamble(
 	droppedTests: readonly string[],
 	absent: readonly string[] = [],
+	flavour: ProjectFlavour = 'hardhat',
 ): string {
 	const sample: readonly string[] = COUNTER_SAMPLE_PATHS;
 	const absentSample = absent.filter((p) => sample.includes(p));
+	const opening =
+		flavour === 'foundry'
+			? [
+					'This project was downloaded from the [rocketh playground](https://play.rocketh.dev), with its contracts and deploy scripts as you left them there. It is a [Foundry](https://getfoundry.sh) project whose deploy scripts rocketh runs: it needs Foundry (`forge` and `anvil`) and Node.js. To install, build and test it, run',
+					'',
+					'```bash',
+					FORGE_PROJECT_COMMANDS,
+					'```',
+					'',
+					`\`pnpm generate\` builds the contracts with forge, writes the typed artifacts the deploy scripts import (\`rocketh-forge artifacts\`), and runs the deploy scripts on a fresh anvil to make the fixture \`forge test\` starts from (\`rocketh-forge solidity\`), so a test reads what they deployed by name: \`deployer.Counter()\` in \`${FORGE_COUNTER_TEST}\`. Run it again after changing a contract or a deploy script. [Use rocketh with Foundry](https://rocketh.dev/documentation/foundry/) explains the rest: deploying to a network, forge scripts that read the deployments, and verification.`,
+					'',
+				]
+			: [
+					'This project was downloaded from the [rocketh playground](https://play.rocketh.dev), with its contracts and deploy scripts as you left them there. It is a hardhat-deploy project: to install, compile and deploy it, run',
+					'',
+					'```bash',
+					PROJECT_COMMANDS,
+					'```',
+					'',
+				];
 	const lines = [
 		'# From the rocketh playground',
 		'',
-		'This project was downloaded from the [rocketh playground](https://play.rocketh.dev), with its contracts and deploy scripts as you left them there. It is a hardhat-deploy project: to install, compile and deploy it, run',
-		'',
-		'```bash',
-		PROJECT_COMMANDS,
-		'```',
-		'',
+		...opening,
 		"The packages in `package.json` that the playground runs (rocketh and its extensions, viem, TypeScript) have the versions it ran. The playground's deployment records are not included, since their chain only existed in your browser tab, and neither are its accounts: they were throwaway test keys, given to the deploy scripts at run time.",
 	];
 	if (absent.length > 0) {
@@ -205,7 +279,9 @@ export function readmePreamble(
 		'',
 		'## Licence',
 		'',
-		"This project is generated from the `hardhat-deploy init` template and, like it, is under the MIT licence. The rocketh playground's own code is AGPL-3.0; none of it is in this project.",
+		flavour === 'foundry'
+			? "This project is generated from the `hardhat-deploy init` template, made into a Foundry project, and like it is under the MIT licence. The rocketh playground's own code is AGPL-3.0; none of it is in this project."
+			: "This project is generated from the `hardhat-deploy init` template and, like it, is under the MIT licence. The rocketh playground's own code is AGPL-3.0; none of it is in this project.",
 		'',
 		'',
 	);
@@ -225,21 +301,48 @@ export function exportedProject(
 	files: ProjectFiles,
 	options: ExportOptions = {},
 ): ProjectFiles {
+	const foundry = options.flavour === 'foundry';
 	const absent: string[] = STARTING_PROJECT_PATHS.filter(
 		(p) => p in TEMPLATE_FILES && !(p in files),
 	);
 	const counterChanged =
 		files[COUNTER] !== undefined && files[COUNTER] !== TEMPLATE_FILES[COUNTER];
 	const counterAbsent = COUNTER_SAMPLE_PATHS.some((p) => absent.includes(p));
+	// a Foundry project's base: the template less its Hardhat files, plus forge's own
+	const base: ProjectFiles = foundry
+		? {
+				...Object.fromEntries(
+					Object.entries(TEMPLATE_FILES).filter(
+						([p]) => !(FORGE_LEFT_OUT as readonly string[]).includes(p),
+					),
+				),
+				...FORGE_FILES,
+			}
+		: TEMPLATE_FILES;
+	const counterTests: readonly string[] = foundry
+		? [FORGE_COUNTER_TEST]
+		: COUNTER_TESTS;
 	const dropped: string[] =
 		counterChanged || counterAbsent
-			? COUNTER_TESTS.filter((p) => p in TEMPLATE_FILES && !(p in files))
+			? counterTests.filter((p) => p in base && !(p in files))
 			: [];
 	const out: ProjectFiles = {};
-	for (const [path, text] of Object.entries({...TEMPLATE_FILES, ...files})) {
+	for (const [path, text] of Object.entries({...base, ...files})) {
 		if (isRecord(path) || dropped.includes(path) || absent.includes(path))
 			continue;
 		out[path] = text;
+	}
+	if (foundry) {
+		out['package.json'] = exportedForgePackageJson(
+			out['package.json'],
+			options.versions,
+			importedPackages(out),
+		);
+		if (out['AGENTS.md'] !== undefined)
+			out['AGENTS.md'] = forgeAgents(out['AGENTS.md']);
+		out['README.md'] =
+			readmePreamble(dropped, absent, 'foundry') + (out['README.md'] ?? '');
+		return out;
 	}
 	out['package.json'] = exportedPackageJson(
 		out['package.json'],
@@ -250,14 +353,15 @@ export function exportedProject(
 	return out;
 }
 
-/** The zip: the exported project in one folder, `PROJECT_NAME/`. */
+/** The zip: the exported project in one folder, `projectName(flavour)/`. */
 export function zipProject(
 	files: ProjectFiles,
 	options: ExportOptions = {},
 ): Uint8Array {
 	const project = exportedProject(files, options);
+	const folder = projectName(options.flavour);
 	const entries: Record<string, Uint8Array> = {};
 	for (const path of Object.keys(project).sort())
-		entries[`${PROJECT_NAME}/${path}`] = strToU8(project[path]);
+		entries[`${folder}/${path}`] = strToU8(project[path]);
 	return zipSync(entries, {level: 9});
 }

@@ -29,6 +29,7 @@
     "test": "pnpm web:test",
     "test:export": "pnpm --filter ./web test:export",
     "-- 'test:export' installs and deploys the project Download exports: -----": "",
+    "-- (and builds and forge-tests Download for Foundry's: Foundry needed) --": "",
     "-- it needs the network and takes minutes, so 'verify' does not run it --": "",
     "verify": "pnpm web:format:check && pnpm web:check && pnpm web:test && pnpm web:build && pnpm web:budgets && pnpm web:e2e",
     "-- 'verify' is what a green tree means. No CI config ships with this --": "",
