@@ -748,6 +748,32 @@ test("Download saves a hardhat-deploy project zip holding the reader's edit, wit
 	await expect(page.getByTestId('download-error')).toBeHidden();
 });
 
+test("Download for Foundry saves a Foundry project zip holding the reader's edit", async ({
+	page,
+}) => {
+	await page.goto(PLAIN_URL);
+	await ready(page);
+	const script = `${template(DEPLOY)}\n// edited before Download\n`;
+	await editFile(page, DEPLOY, script);
+
+	const [download] = await Promise.all([
+		page.waitForEvent('download'),
+		page.getByTestId('download-foundry').click(),
+	]);
+	const folder = 'rocketh-playground-foundry-project';
+	expect(download.suggestedFilename()).toBe(`${folder}.zip`);
+	const zip = unzipSync(new Uint8Array(readFileSync(await download.path())));
+	const file = (path: string) =>
+		zip[`${folder}/${path}`] ? strFromU8(zip[`${folder}/${path}`]) : undefined;
+	expect(file(DEPLOY)).toContain('// edited before Download');
+	expect(file('foundry.toml')).toContain('src = "contracts"');
+	expect(file('test/Counter.t.sol')).toContain('deployer.Counter()');
+	expect(file('hardhat.config.ts')).toBeUndefined();
+	expect(file('README.md')).toContain('pnpm i && pnpm test');
+	expect(file('package.json')).toContain('@rocketh/forge');
+	await expect(page.getByTestId('download-error')).toBeHidden();
+});
+
 /** A deploy script that says so in the transcript when it runs. */
 const LOUD_SCRIPT = template(DEPLOY).replace(
 	'const {deployer} = namedAccounts;',

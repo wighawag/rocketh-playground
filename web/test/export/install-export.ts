@@ -1,6 +1,7 @@
 /**
  * Installs and deploys an exported project the way its README tells a reader to:
- * `pnpm i && pnpm hardhat compile && pnpm hardhat deploy`, in a temporary folder.
+ * `pnpm i && pnpm hardhat compile && pnpm hardhat deploy`, in a temporary folder (or, for a
+ * Foundry export, `pnpm i && pnpm test`, whose `test` script generates and runs `forge test`).
  *
  * Nothing it runs writes to a shared location: the pnpm store, every XDG folder (so pnpm's
  * metadata cache, hardhat's compiler cache and hardhat's config) point inside the temporary
@@ -27,6 +28,16 @@ export const STEPS: readonly (readonly [string, ...string[]])[] = [
 	['pnpm', 'i'],
 	['pnpm', 'hardhat', 'compile'],
 	['pnpm', 'hardhat', 'deploy'],
+];
+
+/**
+ * The commands a Foundry export's README names: `pnpm test` runs `pnpm generate` (forge builds, the
+ * typed artifacts, the deploy scripts on anvil for the fixture) and then `forge test`, which reads
+ * it. They need Foundry (`forge`, `anvil`) on the `PATH`.
+ */
+export const FORGE_STEPS: readonly (readonly [string, ...string[]])[] = [
+	['pnpm', 'i'],
+	['pnpm', 'test'],
 ];
 
 /** How much of a failed step's output its error keeps. */
@@ -159,9 +170,10 @@ export function runStep(
 export async function installAndDeploy(
 	project: string,
 	env: NodeJS.ProcessEnv,
+	steps: readonly (readonly [string, ...string[]])[] = STEPS,
 ): Promise<Record<string, string>> {
 	const outputs: Record<string, string> = {};
-	for (const step of STEPS)
+	for (const step of steps)
 		outputs[step.join(' ')] = await runStep(step, {cwd: project, env});
 	return outputs;
 }

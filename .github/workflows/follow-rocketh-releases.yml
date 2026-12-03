@@ -102,6 +102,14 @@ jobs:
         if: steps.follow.outputs.status == 'bumped'
         run: pnpm verify
 
+      # Download for Foundry's export test runs `pnpm generate` (forge, and anvil for the fixture)
+      # and `forge test`; forge installs the solc foundry.toml names by itself here.
+      - name: Setup Foundry
+        if: steps.follow.outputs.status == 'bumped'
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.7.1
+
       - name: Export test
         if: steps.follow.outputs.status == 'bumped'
         run: pnpm test:export
