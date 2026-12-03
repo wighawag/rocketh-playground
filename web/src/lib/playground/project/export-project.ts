@@ -13,7 +13,7 @@
  * puts them into the config at run time, `runner/compose-config.ts`; no file holds them).
  *
  * Download for Foundry (`flavour: 'foundry'`) exports the same files as a Foundry project instead,
- * ready for `pnpm i && pnpm generate && forge test`: the template's Hardhat files and packages left
+ * ready for `pnpm i && pnpm test` (which generates, then runs `forge test`): the template's Hardhat files and packages left
  * out, `@rocketh/forge` added at the playground's version, and the files `forge-project.ts` lists.
  *
  * Loaded on demand, when Download is pressed (`download.ts`): it brings fflate, which a first
@@ -35,6 +35,7 @@ import {
 	FORGE_LEFT_OUT,
 	FORGE_PACKAGE,
 	FORGE_PROJECT_COMMANDS,
+	FORGE_TEST,
 	forgeAgents,
 	isHardhatPackage,
 } from './forge-project';
@@ -208,7 +209,7 @@ export function exportedForgePackageJson(
 		for (const name of Object.keys(deps))
 			if (isHardhatPackage(name)) delete deps[name];
 	}
-	pkg.scripts = {generate: FORGE_GENERATE, test: 'forge test'};
+	pkg.scripts = {generate: FORGE_GENERATE, test: FORGE_TEST};
 	return exportedPackageJson(JSON.stringify(pkg), versions, [
 		...imported,
 		FORGE_PACKAGE,
@@ -244,7 +245,7 @@ export function readmePreamble(
 					FORGE_PROJECT_COMMANDS,
 					'```',
 					'',
-					`\`pnpm generate\` builds the contracts with forge, writes the typed artifacts the deploy scripts import (\`rocketh-forge artifacts\`), and runs the deploy scripts on a fresh anvil to make the fixture \`forge test\` starts from (\`rocketh-forge solidity\`), so a test reads what they deployed by name: \`deployer.Counter()\` in \`${FORGE_COUNTER_TEST}\`. Run it again after changing a contract or a deploy script. [Use rocketh with Foundry](https://rocketh.dev/documentation/foundry/) explains the rest: deploying to a network, forge scripts that read the deployments, and verification.`,
+					`\`pnpm test\` runs \`pnpm generate\`, then \`forge test\`. \`pnpm generate\` builds the contracts with forge, writes the typed artifacts the deploy scripts import (\`rocketh-forge artifacts\`), and runs the deploy scripts on a fresh anvil to make the fixture \`forge test\` starts from (\`rocketh-forge solidity\`), so a test reads what they deployed by name: \`deployer.Counter()\` in \`${FORGE_COUNTER_TEST}\`. The tests import what it generates, so a plain \`forge test\` compiles only once \`pnpm generate\` has run, and needs it again after a contract or a deploy script changes. [Use rocketh with Foundry](https://rocketh.dev/documentation/foundry/) explains the rest: deploying to a network, forge scripts that read the deployments, and verification.`,
 					'',
 				]
 			: [

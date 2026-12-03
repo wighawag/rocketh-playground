@@ -424,6 +424,8 @@ describe('the project downloaded for Foundry', () => {
 			Object.keys(pkg.devDependencies).sort(),
 		);
 		expect(pkg.scripts.generate).toContain('rocketh-forge solidity');
+		// `pnpm test` on a fresh download generates first: the tests import what it writes
+		expect(pkg.scripts.test).toBe('pnpm generate && forge test');
 		expect(JSON.stringify(pkg)).not.toContain('workspace:');
 	});
 

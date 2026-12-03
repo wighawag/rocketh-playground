@@ -1,7 +1,7 @@
 /**
  * Installs and deploys an exported project the way its README tells a reader to:
  * `pnpm i && pnpm hardhat compile && pnpm hardhat deploy`, in a temporary folder (or, for a
- * Foundry export, `pnpm i && pnpm generate && forge test`).
+ * Foundry export, `pnpm i && pnpm test`, whose `test` script generates and runs `forge test`).
  *
  * Nothing it runs writes to a shared location: the pnpm store, every XDG folder (so pnpm's
  * metadata cache, hardhat's compiler cache and hardhat's config) point inside the temporary
@@ -31,14 +31,13 @@ export const STEPS: readonly (readonly [string, ...string[]])[] = [
 ];
 
 /**
- * The commands a Foundry export's README names: `pnpm generate` builds with forge, writes the typed
- * artifacts and runs the deploy scripts on anvil for the fixture, and `forge test` reads it. Both
- * need Foundry (`forge`, `anvil`) on the `PATH`.
+ * The commands a Foundry export's README names: `pnpm test` runs `pnpm generate` (forge builds, the
+ * typed artifacts, the deploy scripts on anvil for the fixture) and then `forge test`, which reads
+ * it. They need Foundry (`forge`, `anvil`) on the `PATH`.
  */
 export const FORGE_STEPS: readonly (readonly [string, ...string[]])[] = [
 	['pnpm', 'i'],
-	['pnpm', 'generate'],
-	['forge', 'test'],
+	['pnpm', 'test'],
 ];
 
 /** How much of a failed step's output its error keeps. */

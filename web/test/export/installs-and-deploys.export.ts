@@ -205,7 +205,7 @@ describe('the exported project', () => {
 			true,
 		);
 		// the forge test of the deployed Counter ran, and passed
-		const tested = outputs['forge test'];
+		const tested = outputs['pnpm test'];
 		expect(tested).toContain('test/Counter.t.sol:CounterTest');
 		expect(tested).toMatch(/3 tests passed, 0 failed/);
 	});
@@ -225,7 +225,7 @@ describe('the exported project', () => {
 		expect(generated).toContain('function Greeter(Deployer deployer)');
 		expect(generated).not.toContain('function Counter(Deployer deployer)');
 		// no test file: forge finds nothing to run, and does not fail
-		expect(outputs['forge test']).toBeDefined();
+		expect(outputs['pnpm test']).toBeDefined();
 	});
 
 	it('fails naming the step when the export is broken', async () => {

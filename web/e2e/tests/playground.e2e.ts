@@ -769,7 +769,7 @@ test("Download for Foundry saves a Foundry project zip holding the reader's edit
 	expect(file('foundry.toml')).toContain('src = "contracts"');
 	expect(file('test/Counter.t.sol')).toContain('deployer.Counter()');
 	expect(file('hardhat.config.ts')).toBeUndefined();
-	expect(file('README.md')).toContain('pnpm i && pnpm generate && forge test');
+	expect(file('README.md')).toContain('pnpm i && pnpm test');
 	expect(file('package.json')).toContain('@rocketh/forge');
 	await expect(page.getByTestId('download-error')).toBeHidden();
 });

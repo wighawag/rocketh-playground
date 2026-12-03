@@ -15,8 +15,14 @@ import solc from '../../../../solc.json';
 export const FORGE_GENERATE =
 	'forge build --skip test --skip script && rocketh-forge artifacts && rocketh-forge solidity';
 
-/** The commands the README names. */
-export const FORGE_PROJECT_COMMANDS = 'pnpm i && pnpm generate && forge test';
+/**
+ * The commands the README names. `pnpm test` generates first: a forge test imports the generated
+ * Solidity, which a fresh download does not have, so a bare `forge test` would not compile.
+ */
+export const FORGE_PROJECT_COMMANDS = 'pnpm i && pnpm test';
+
+/** The project's `test` script. */
+export const FORGE_TEST = 'pnpm generate && forge test';
 
 /** The template's files a Foundry project has no use for, or has its own version of. */
 export const FORGE_LEFT_OUT = [
