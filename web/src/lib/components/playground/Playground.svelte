@@ -76,7 +76,7 @@
 		<Button
 			data-testid="deploy"
 			onclick={() => session.deploy()}
-			disabled={$session.phase !== 'ready'}>Deploy</Button
+			disabled={$session.phase !== 'ready'}>Deploy to local chain</Button
 		>
 		<Button
 			data-testid="stop"
