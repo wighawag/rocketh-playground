@@ -37,17 +37,24 @@ function write(path: string, content: string) {
 }
 
 const SDK = '../node_modules/@sveltejs/kit/src/runtime';
-const GEN = '.svelte-kit/generated/client-optimized';
+const GEN = '.svelte-kit/generated/build/client-optimized';
 
 /** A build: 4 first-load chunks sharing one, a lazy view, and the four workers with the runner's packages. */
 function fixtureBuild({pageExtra = ''}: {pageExtra?: string} = {}) {
 	dir = mkdtempSync(join(tmpdir(), 'bundle-budgets-'));
 	const client = join(dir, 'client');
 	const manifest = {
+		// SvelteKit 3's entry loads its client as soon as the page starts.
 		[`${SDK}/client/entry.js`]: {
 			file: '_app/immutable/entry/start.js',
 			imports: ['_shared.js'],
+			dynamicImports: [`${SDK}/client/client-entry.js`],
 			isEntry: true,
+		},
+		[`${SDK}/client/client-entry.js`]: {
+			file: '_app/immutable/chunks/client.js',
+			imports: ['_shared.js'],
+			isDynamicEntry: true,
 		},
 		[`${GEN}/app.js`]: {
 			file: '_app/immutable/entry/app.js',
@@ -83,12 +90,13 @@ function fixtureBuild({pageExtra = ''}: {pageExtra?: string} = {}) {
 	write(join(dir, 'app.js'), 'export const dictionary = {\n\t\t"/": [2]\n\t};');
 	const files: Record<string, string> = {
 		'_app/immutable/entry/start.js': 'a'.repeat(100),
+		'_app/immutable/chunks/client.js': 's'.repeat(600),
 		'_app/immutable/entry/app.js': 'b'.repeat(200),
 		'_app/immutable/nodes/0.js': 'c'.repeat(300),
 		'_app/immutable/assets/0.css': 'd'.repeat(400),
 		'_app/immutable/nodes/1.js': 'e'.repeat(5000),
 		'_app/immutable/nodes/2.js': 'f'.repeat(500) + pageExtra,
-		'_app/immutable/chunks/shared.js': 'g'.repeat(1000),
+		'_app/immutable/chunks/shared.js': 'g'.repeat(400),
 		'_app/immutable/chunks/view.js': 'h'.repeat(2000),
 		'_app/immutable/chunks/lib.js': 'i'.repeat(3000),
 		'_app/immutable/workers/typescript.worker-AAA.js': `const u=new URL(\`assets/declarations-X.json\`,import.meta.url);${'j'.repeat(10)}`,
@@ -160,8 +168,11 @@ describe('measuring a build', () => {
 			'TypeScript declarations',
 			'soljson',
 		]);
-		// The entries, the layout (with its CSS), the root page and the chunk they share; not the error page.
-		expect(raw(bundles, 'first load')).toBe(100 + 200 + 300 + 400 + 500 + 1000);
+		// The entries and SvelteKit's client, the layout (with its CSS), the root page and the chunk
+		// they share; not the error page.
+		expect(raw(bundles, 'first load')).toBe(
+			100 + 600 + 200 + 300 + 400 + 500 + 400,
+		);
 		// The view's own chunk and what it adds; the shared chunk is already loaded.
 		expect(raw(bundles, 'on demand: src/View.svelte')).toBe(2000 + 3000);
 		const workers = '_app/immutable/workers';

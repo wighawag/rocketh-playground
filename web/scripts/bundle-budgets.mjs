@@ -8,9 +8,10 @@
 // WHAT IS MEASURED, all from `.svelte-kit/output/client`, the files the site serves:
 //
 // - **The first load**: the static import closure (JS and CSS) of SvelteKit's entries
-//   (`client/entry.js`, `client-optimized/app.js`), the root layout's node and the root page's node
-//   (`"/"` in the generated `client-optimized/app.js`), read from the client manifest
-//   (`.vite/manifest.json`).
+//   (`client/entry.js`, `client-optimized/app.js`), SvelteKit's client (`client/client-entry.js`,
+//   which `entry.js` imports dynamically as the page starts), the root layout's node and the root
+//   page's node (`"/"` in the generated `build/client-optimized/app.js`), read from the client
+//   manifest (`.vite/manifest.json`).
 // - **Each view loaded on demand**: every `dynamicImports` target reached from the first load
 //   (SvelteKit's own nodes and error template aside), as its static closure minus what the first
 //   load already has. A new one with no budget fails the check.
@@ -146,13 +147,14 @@ export function rootPageNode(appSource) {
 export function pageBundles(manifest, rootNode) {
 	const isRoot = (key) =>
 		key.endsWith('/client/entry.js') ||
+		key.endsWith('/client/client-entry.js') ||
 		key.endsWith('client-optimized/app.js') ||
 		key.endsWith('client-optimized/nodes/0.js') ||
 		key.endsWith(`client-optimized/nodes/${rootNode}.js`);
 	const roots = Object.keys(manifest).filter(isRoot);
-	if (roots.length !== 4)
+	if (roots.length !== 5)
 		throw new Error(
-			`expected 4 first-load roots in the manifest, found ${roots.join(', ') || 'none'}`,
+			`expected 5 first-load roots in the manifest, found ${roots.join(', ') || 'none'}`,
 		);
 	const first = manifestClosure(manifest, roots);
 	const onDemand = new Map();
@@ -424,7 +426,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const client = join(web, '.svelte-kit/output/client');
 	const bundles = measureBuild({
 		client,
-		generatedApp: join(web, '.svelte-kit/generated/client-optimized/app.js'),
+		generatedApp: join(
+			web,
+			'.svelte-kit/generated/build/client-optimized/app.js',
+		),
 		workersSource: readFileSync(
 			join(web, 'src/lib/playground/workers.ts'),
 			'utf8',
