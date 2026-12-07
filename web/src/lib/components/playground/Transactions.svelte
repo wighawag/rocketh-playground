@@ -23,7 +23,10 @@
 	import TransactionHash from '#lib/core/ui/ethereum/TransactionHash.svelte';
 	import {formatTimestamp} from '../../../routes/explorer/lib/utils';
 	import {transactionListFor} from '#lib/playground/transactions/transaction-list.js';
-	import {argsText, type Labelled} from '#lib/playground/transactions/decode.js';
+	import {
+		argsText,
+		type Labelled,
+	} from '#lib/playground/transactions/decode.js';
 	import type {PlaygroundSession} from '#lib/playground/session.js';
 
 	let {session}: {session: PlaygroundSession} = $props();
