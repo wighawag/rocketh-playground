@@ -1,4 +1,3 @@
-// Copied from jolly-roger web/src/lib/core/utils/format/hex.ts, at commit 8a73e680; nothing below this line is changed.
 /**
  * Truncation options for hex strings (addresses, hashes).
  * `start`/`end` are counts of hex characters kept AFTER the `0x` prefix.

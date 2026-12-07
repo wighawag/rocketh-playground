@@ -1,11 +1,17 @@
-/// <reference types="@sveltejs/kit" />
-/// <reference no-default-lib="true"/>
-/// <reference lib="esnext" />
-/// <reference lib="webworker" />
-/// <reference types="../../.svelte-kit/ambient.d.ts" />
-
-import {build, version, prerendered, files} from '$service-worker';
+import {version} from '$app/env';
+import {assets, immutable, prerendered} from '$app/manifest';
+import {asset, resolve} from '$app/paths';
+import {cachedResponse} from './cached';
 import {createFetchAndUpdateCache} from './fetch-and-update-cache';
+import {isPrecached} from './precache';
+import {
+	askClient,
+	clientForNotification,
+	notificationFromPush,
+	notificationTarget,
+	samePage,
+	type NotificationClickMessage,
+} from './push';
 
 const ID = version; // + '-1';
 
@@ -33,9 +39,18 @@ const NOTIFICATION_ICON = swFolder + 'pwa/favicon-512.png';
 
 let ASSETS: string[] = [];
 if (OFFLINE_CACHE === 'all') {
-	ASSETS = build
-		.concat(prerendered)
-		.concat(files.filter((v) => v.indexOf('pwa/') === -1));
+	// `$app/manifest`'s paths are relative to the base; `resolve()` and
+	// `asset()` prefix it, which in the worker is derived from the worker's own
+	// URL, so the precache stays under a base unknown at build time (an IPFS
+	// CID). `immutable`'s paths are plain strings, which `resolve()`'s generated
+	// route types refuse, hence the cast.
+	ASSETS = [
+		...immutable.map(({path}) => resolve(path as any)),
+		...prerendered.map(({path}) => resolve(path)),
+		...assets
+			.filter(({path}) => isPrecached(path))
+			.map(({path}) => asset(path)),
+	];
 }
 // NOTE: could support more cache option than just 'all;
 
@@ -167,7 +182,11 @@ async function getResponse(event: FetchEvent): Promise<Response> {
 	//  that is, if query param are used as config
 	//  we could then do: const normalizedUrl = normalizeUrl(event.request.url);
 	const keepAlive: KeepAlive = (promise) => event.waitUntil(promise);
-	const response = await caches.match(request).then((cache) => {
+	const response = await cachedResponse(
+		caches,
+		request,
+		sw.location.origin,
+	).then((cache) => {
 		// The order matters !
 		const patterns = [onlineFirst, onlineOnly, cacheFirst, cacheOnly];
 
@@ -253,100 +272,12 @@ async function getClientsStatus(): Promise<{
 	};
 }
 
-type NotificationAction = {
-	action: string;
-	title: string;
-	navigate: string;
-	icon?: string;
-};
-type DeclarativePushNotification = {
-	web_push: 8030;
-	notification: {
-		title: string;
-		navigate: string;
-		dir?: NotificationDirection;
-		lang?: string;
-		body?: string;
-		tag?: string;
-		image?: string;
-		icon?: string;
-		badge?: string;
-		vibrate?: number[];
-		timestamp?: number;
-		renotify?: boolean;
-		silent?: boolean;
-		requireInteraction?: boolean;
-		data?: Record<string, unknown>;
-		actions?: NotificationAction[];
-	};
-	app_badge?: number;
-	mutable?: boolean;
-};
-
 async function handlePush(data?: string) {
 	const appActive = await getClientsStatus();
 
-	const notificationTuple: {title: string; options: NotificationOptions} = {
-		title: 'Notification',
-		options: {
-			body: 'You have a new notification',
-			icon: NOTIFICATION_ICON,
-			badge: NOTIFICATION_ICON,
-		},
-	};
-
-	if (data) {
-		try {
-			const json: DeclarativePushNotification = JSON.parse(data);
-			if (json.web_push === 8030) {
-				const notif = json.notification;
-				notificationTuple.options = {
-					badge: notif.badge,
-					body: notif.body,
-					data: notif.data,
-					dir: notif.dir,
-					icon: notif.icon,
-					lang: notif.lang,
-					requireInteraction: notif.requireInteraction,
-					silent: notif.silent,
-					tag: notif.tag,
-				};
-				notificationTuple.title = notif.title;
-
-				if (!notificationTuple.options.icon) {
-					notificationTuple.options.icon = notif.image;
-				}
-
-				if (notif.navigate) {
-					if (!notificationTuple.options.data) {
-						notificationTuple.options.data = {navigate: notif.navigate};
-					} else {
-						if (
-							typeof notificationTuple.options.data === 'object' &&
-							!notificationTuple.options.data.navigate
-						) {
-							notificationTuple.options.data = {
-								...notificationTuple.options.data,
-								navigate: notif.navigate,
-							};
-						}
-					}
-				}
-				// TODO: handle additional notification attributes (e.g. actions, image, vibrate).
-				// notif.actions
-				// notif.vibrate
-				// notif.timestamp
-				// notif.renotify
-			} else {
-				// Fallback for legacy notification format with root-level title/options
-				notificationTuple.title =
-					json.notification?.title || (json as any).title || 'Notification';
-				notificationTuple.options = json.notification || (json as any).options;
-			}
-		} catch {
-			notificationTuple.options.body = data;
-		}
-	}
+	// what the push becomes, and its payload's type, are ./push's (tested
+	// there): the worker only shows it, or posts it to a focused page
+	const notificationTuple = notificationFromPush(data, NOTIFICATION_ICON);
 
 	log(`handlePush`, data, notificationTuple);
 
@@ -371,38 +302,55 @@ sw.addEventListener('push', function (event: PushEvent) {
 	event.waitUntil(handlePush(data));
 });
 
+// A click never reloads an open tab (QA F19): the contract is in ./push.ts.
 async function handleNotificationClick(notification: Notification) {
+	const path = notificationTarget(notification.data, swFolder);
+	const url = path ? new URL(path, sw.location.href).href : undefined;
+	const message: NotificationClickMessage = {
+		type: 'notification-click',
+		url,
+		data: notification.data,
+	};
+
 	const windowClients = await sw.clients.matchAll({
 		type: 'window',
 		includeUncontrolled: true,
 	});
+	const client = clientForNotification(windowClients, url);
 
-	const swPath = location.pathname;
-	const swFolder = swPath.substring(0, swPath.lastIndexOf('/') + 1);
-
-	let url = notification.data?.navigate;
-	if (url) {
-		if (!url.startsWith('/') && url.indexOf(':/') == -1) {
-			url = swFolder + url;
+	if (!client) {
+		log(`no tab open, opening ${url || swFolder}`);
+		const opened = await sw.clients.openWindow?.(url || swFolder);
+		// the new tab has loaded: it takes the click like any other, so the app
+		// still sees the notification's data
+		if (opened) {
+			await askClient(opened, message);
 		}
+		return;
 	}
 
-	for (const client of windowClients) {
-		log(`${'focus' in client ? 'focus-available: ' : ''}: ${client.url}`);
-		// TODO: prefer a client already on the target URL (or on '/') instead of
-		// focusing the first focusable client.
-		if ('focus' in client) {
-			if (url && 'navigate' in client) {
-				return client.focus().then(() => client.navigate(url));
-			}
-			return client.focus();
-		}
+	log(`click goes to the tab on ${client.url}`);
+	// focus first, while the click still allows it
+	await client.focus().catch((e) => log(`could not focus`, e));
+	if (await askClient(client, message)) {
+		return;
 	}
-	if (sw.clients.openWindow) return sw.clients.openWindow(url || '/');
+	// a page that does not listen (an older build): navigate it the old way
+	if (url && !samePage(client.url, url)) {
+		log(`tab did not take the click, navigating it to ${url}`);
+		await client.navigate(url).catch((e) => log(`could not navigate`, e));
+	}
 }
 
 sw.addEventListener('notificationclick', function (event: NotificationEvent) {
 	event.notification.close();
 
-	event.waitUntil(handleNotificationClick(event.notification));
+	const handled = handleNotificationClick(event.notification);
+	// started before waitUntil, which throws on a dispatched (untrusted) event:
+	// that is how the e2e drives a click, a real one is always trusted
+	try {
+		event.waitUntil(handled);
+	} catch (e) {
+		log(`waitUntil refused`, e);
+	}
 });

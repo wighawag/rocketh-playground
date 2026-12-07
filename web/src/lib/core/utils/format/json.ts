@@ -1,4 +1,3 @@
-// Copied from jolly-roger web/src/lib/core/utils/format/json.ts, at commit 8a73e680; nothing below this line is changed.
 /**
  * JSON.stringify replacer that converts `bigint` values to plain decimal
  * strings. Use this whenever data may contain bigints (decoded event args,

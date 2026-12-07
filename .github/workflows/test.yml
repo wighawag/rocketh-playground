@@ -2,8 +2,8 @@ name: test
 
 # Runs `pnpm verify` (format, check, unit tests, build, budgets, e2e) on every
 # push and pull request, the same steps follow-rocketh-releases.yml runs on a
-# bump. The template this site grows from ships no CI on purpose and asks each
-# project to wire `pnpm verify` into its own; this is that wiring.
+# bump. The site's own, not the template's test.yml: actions pinned by commit,
+# no dependency's install script run, a time limit.
 on:
   push:
     branches: [main]
@@ -28,9 +28,8 @@ jobs:
           persist-credentials: false
 
       - name: Setup pnpm
+        # No `version` input: the action reads `packageManager` from package.json.
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10.28.1
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -45,6 +44,20 @@ jobs:
       # SvelteKit's generated files. Run here on its own, so no dependency's script runs.
       - name: Prepare
         run: pnpm --filter ./web run prepare
+
+      # web/test/offshoot-tree.test.ts compares this repository with its stem,
+      # which a single-commit checkout does not have. A project made with
+      # `npm create offshoot` has no `.offshoot-omissions`, and skips this step.
+      - name: Fetch the stem
+        if: hashFiles('.offshoot-omissions') != ''
+        run: pnpm exec offshoot tree fetch-stems
+
+      # The dev stack's conventions (panes through grun), checked by templint,
+      # the maintainer's tool and no dependency; skipped outside the tree.
+      # npx rather than pnpm dlx, which would edit pnpm-workspace.yaml.
+      - name: templint
+        if: hashFiles('.offshoot-omissions') != ''
+        run: npx -y templint@0.1
 
       - name: Install Chromium for the e2e tests
         run: pnpm --filter ./web exec playwright install --with-deps chromium

@@ -1,4 +1,3 @@
-// Copied from jolly-roger web/src/lib/core/utils/format/error.ts, at commit 8a73e680; nothing below this line is changed.
 /**
  * Reading the wording out of a thrown value, whatever shape it arrived in.
  *

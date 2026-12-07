@@ -1,0 +1,47 @@
+# The stem's files this node carries MODIFIED, each with the reason it differs.
+#
+# WHAT THIS IS FOR. `.offshoot-omissions` lists what this repo does not carry
+# from its stem; this lists what it carries and changes. Everything else is the
+# stem's byte for byte or this repo's own, so a diff against the stem reads as:
+# the additions, the omissions (listed there) and these. A modified file is a
+# conflict on every cascade that touches it, so each one here is a cost paid on
+# purpose, and the reason says what it buys. A cascade reviewer meeting one of
+# these files knows the node's side is a decision; meeting any other modified
+# file, it is drift.
+#
+# AND IT IS CHECKED, by `offshoot tree check divergences` (configured in
+# `offshoot.config.json`, run by `web/test/offshoot-tree.test.ts` and by
+# `offshoot tree apply-omissions` during a merge): it fails on a modified file
+# with no entry, on an entry whose file no longer differs, and on an entry with
+# no reason. A file at the stem's OLD version is drift, not a divergence:
+# `offshoot tree check drift` catches that.
+#
+# FORMAT. One file per line: its path, then its reason. `#` starts a comment.
+# A line `[<branch>]` starts a section; this repo has one node, `main`, so it
+# has none: every entry is what rocketh-playground `main` modifies from
+# template-svelte-shadcn `main`. A child REPO never keeps these entries: its
+# list is its own, written against this repo, and until it writes one it
+# carries this file unchanged and the check says it has none.
+
+# The repository
+AGENTS.md                              the template's rules, then this repository's: the playground's spec, published rocketh packages, user code in workers
+README.md                              this repository's README: what the playground is, how to run and test it, its licence
+LICENSE                                the playground's licence, AGPL-3.0 (the template's is MIT)
+.github/workflows/test.yml             the site's own CI: actions pinned by commit, no install script run, a time limit, and the e2e tests and bundle budgets of its `verify`
+
+# The workspace
+package.json                           its name and licence; dorfl; `verify` with the format check, bundle budgets and e2e, and `test:export`
+pnpm-lock.yaml                         the lockfile with the playground's dependencies (rocketh, webevm, viem, CodeMirror, TypeScript) and dorfl added
+pnpm-workspace.yaml                    @parcel/watcher's build skipped (rocketh's ldenv 0.6 brings it)
+web/package.json                       its name and licence; rocketh, webevm, viem, CodeMirror and the in-tab TypeScript, pinned exactly (TypeScript runs in the tab, so its version is part of the site); `test:export`
+web/.gitignore                         the fetched Solidity compiler and the editor's generated declarations
+web/.prettierignore                    the vendored hardhat-deploy project template and the Solidity compiler
+web/playwright.config.ts               its comment: `pnpm e2e` runs on the build `verify` just made
+web/vite.plugins.ts                    the playground's vite plugin (`vite.playground.ts`: ES-format workers, the pinned compiler, the editor's declarations)
+
+# The app
+web/src/web-config.json                the playground's name, description and URL
+web/src/lib/index.ts                   the composition root: the playground session, its workers and the shared-link opener
+web/src/lib/kit/README.md              `location.ts`, the kit module the playground adds
+web/src/lib/core/utils/format/index.ts jolly-roger's index, with the balance and value formatters the explorer uses
+web/src/routes/+page.svelte            the playground, under the project's name

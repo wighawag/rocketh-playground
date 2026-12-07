@@ -4,9 +4,9 @@
  * Everything under `core/` is written to not know which app it is running in,
  * so somebody has to hand the pieces to each other and supply the framework's
  * answers. That is this file, and keeping it OUT of `core/` is what lets the
- * rule in `test/framework-boundary.test.ts` be true: it imports
- * `$app/environment` and `./kit/*`, which is exactly what a composition root is
- * allowed to do and a reusable building block is not.
+ * rule in `test/framework-boundary.test.ts` be true: it imports `./kit/*`
+ * (and so `$app/*` through them), which is exactly what a composition root
+ * is allowed to do and a reusable building block is not.
  *
  * It lived at `core/config.ts` until it was moved here, where SvelteKit's own
  * `#lib` convention already expected it.
@@ -29,6 +29,7 @@ import {
 	SHARE_KEY,
 	withoutFragmentKey,
 } from './playground/project/link-fragment';
+import {pushHandoffs} from './push-handoffs';
 
 /**
  * The notifications service is generic: a notification is just a title/body/
@@ -39,6 +40,9 @@ export const notifications = createNotificationsService();
 export const serviceWorker = createServiceWorker(
 	{resolvePath, navigateTo: openFromNotification},
 	notifications,
+	// a push's hand-off the page read from its URL (`src/hooks.client.ts`),
+	// published as a click with the worker's (QA F23)
+	pushHandoffs.reads,
 );
 
 export const hashParams = getHashParamsFromLocation();

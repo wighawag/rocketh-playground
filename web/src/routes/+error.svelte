@@ -1,5 +1,6 @@
 <script lang="ts">
 	import {page} from '$app/state';
+	import {route} from '#lib';
 </script>
 
 <div class="error-page">
@@ -19,7 +20,9 @@
 	</h2>
 	<p>{page.error?.message || 'An unexpected error occurred'}</p>
 	<div class="actions">
-		<a href="/">Go Home</a>
+		<!-- through route(): a literal "/" leaves the app for the host's root on
+		     a path gateway (`/ipfs/<cid>/`), and this page renders at any depth -->
+		<a href={route('/')}>Go Home</a>
 		<button onclick={() => window.location.reload()}>Try Again</button>
 	</div>
 </div>
@@ -48,6 +51,9 @@
 	p {
 		margin: 0 0 2rem;
 		opacity: 0.7;
+		/* the message can be one long word (a 404's path): a centred column is
+		   as wide as its longest word unless it may break anywhere */
+		overflow-wrap: anywhere;
 	}
 	.actions {
 		display: flex;
