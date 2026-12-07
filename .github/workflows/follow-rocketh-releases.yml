@@ -93,6 +93,12 @@ jobs:
         if: steps.follow.outputs.status == 'bumped'
         run: pnpm --filter ./web run prepare
 
+      # `pnpm verify` runs web/test/offshoot-tree.test.ts, which compares this repository with its
+      # stem: a single-commit checkout has neither, so they are fetched (read only, over https).
+      - name: Fetch the stem
+        if: steps.follow.outputs.status == 'bumped' && hashFiles('.offshoot-omissions') != ''
+        run: pnpm exec offshoot tree fetch-stems
+
       - name: Install Chromium for the e2e tests
         if: steps.follow.outputs.status == 'bumped'
         run: pnpm --filter ./web exec playwright install --with-deps chromium

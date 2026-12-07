@@ -33,7 +33,7 @@ LICENSE                                the playground's licence, AGPL-3.0 (the t
 package.json                           its name and licence; dorfl; `verify` with the format check, bundle budgets and e2e, and `test:export`
 pnpm-lock.yaml                         the lockfile with the playground's dependencies (rocketh, webevm, viem, CodeMirror, TypeScript) and dorfl added
 pnpm-workspace.yaml                    @parcel/watcher's build skipped (rocketh's ldenv 0.6 brings it)
-web/package.json                       its name and licence; rocketh, webevm, viem, CodeMirror and the in-tab TypeScript, pinned exactly (TypeScript runs in the tab, so its version is part of the site); `test:export`
+web/package.json                       its name and licence; rocketh, webevm, viem, CodeMirror and the in-tab TypeScript, pinned exactly (TypeScript runs in the tab, so its version is part of the site), the playground's other libraries; `test:export` and the bundle budgets
 web/.gitignore                         the fetched Solidity compiler and the editor's generated declarations
 web/.prettierignore                    the vendored hardhat-deploy project template and the Solidity compiler
 web/playwright.config.ts               its comment: `pnpm e2e` runs on the build `verify` just made

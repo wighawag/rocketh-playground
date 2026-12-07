@@ -39,7 +39,7 @@ function write(path: string, content: string) {
 const SDK = '../node_modules/@sveltejs/kit/src/runtime';
 const GEN = '.svelte-kit/generated/build/client-optimized';
 
-/** A build: 4 first-load chunks sharing one, a lazy view, and the four workers with the runner's packages. */
+/** A build: 5 first-load chunks sharing one, a lazy view, and the four workers with the runner's packages. */
 function fixtureBuild({pageExtra = ''}: {pageExtra?: string} = {}) {
 	dir = mkdtempSync(join(tmpdir(), 'bundle-budgets-'));
 	const client = join(dir, 'client');

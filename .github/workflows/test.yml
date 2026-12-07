@@ -1,8 +1,8 @@
 name: test
 
 # Runs `pnpm verify` (format, check, unit tests, build, budgets, e2e) on every
-# push and pull request, the same steps follow-rocketh-releases.yml runs on a
-# bump. The site's own, not the template's test.yml: actions pinned by commit,
+# push and pull request, as follow-rocketh-releases.yml does on a bump, and
+# templint. The site's own, not the template's test.yml: actions pinned by commit,
 # no dependency's install script run, a time limit.
 on:
   push:
@@ -58,6 +58,8 @@ jobs:
       - name: templint
         if: hashFiles('.offshoot-omissions') != ''
         run: npx -y templint@0.1
+        env:
+          npm_config_ignore_scripts: 'true'
 
       - name: Install Chromium for the e2e tests
         run: pnpm --filter ./web exec playwright install --with-deps chromium
