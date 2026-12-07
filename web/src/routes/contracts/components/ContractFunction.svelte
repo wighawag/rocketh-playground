@@ -3,11 +3,11 @@
 	commit a4082a13: the card, the arguments, the error and the read result are that file's.
 	Changed here:
 	- the state and `handleFetch` / `handleExecute` moved to a store,
-	  $lib/playground/contracts/function-call.ts, which this component creates and renders;
+	  #lib/playground/contracts/function-call.js, which this component creates and renders;
 	- the write half is the playground's: no wallet, connection, executor or balance check. A
 	  write is signed with a throwaway test key, from the account the view's picker names
 	  (`from`), and sent to the chain in the tab; the card shows its hash (jolly-roger's
-	  $lib/core/ui/ethereum/TransactionHash.svelte, in full, with no explorer to link to), from
+	  #lib/core/ui/ethereum/TransactionHash.svelte, in full, with no explorer to link to), from
 	  whom, the block and whether it succeeded, instead of a link to jolly-roger's explorer;
 	- `canWrite`, so a write waits while a run uses the chain;
 	- data-testid attributes for the browser tests;
@@ -19,8 +19,8 @@
 -->
 <script lang="ts">
 	import type {AbiFunction} from 'viem';
-	import * as Card from '$lib/shadcn/ui/card';
-	import {Button} from '$lib/shadcn/ui/button';
+	import * as Card from '#lib/shadcn/ui/card/index.js';
+	import {Button} from '#lib/shadcn/ui/button/index.js';
 	import FunctionInputs from './FunctionInputs.svelte';
 	import {
 		formatFunctionSignature,
@@ -28,18 +28,18 @@
 		isViewFunction,
 		formatOutputJSON,
 	} from '../lib/utils';
-	import {Spinner} from '$lib/shadcn/ui/spinner/index.js';
-	import * as Alert from '$lib/shadcn/ui/alert';
+	import {Spinner} from '#lib/shadcn/ui/spinner/index.js';
+	import * as Alert from '#lib/shadcn/ui/alert/index.js';
 	import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
 	import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
 	import InfoIcon from '@lucide/svelte/icons/info';
-	import TransactionHash from '$lib/core/ui/ethereum/TransactionHash.svelte';
-	import type {ContractTarget} from '$lib/playground/contracts/chain-calls';
-	import type {SigningAccount} from '$lib/playground/contracts/accounts';
+	import TransactionHash from '#lib/core/ui/ethereum/TransactionHash.svelte';
+	import type {ContractTarget} from '#lib/playground/contracts/chain-calls.js';
+	import type {SigningAccount} from '#lib/playground/contracts/accounts.js';
 	import {
 		createFunctionCall,
 		type ContractsChain,
-	} from '$lib/playground/contracts/function-call';
+	} from '#lib/playground/contracts/function-call.js';
 
 	interface Props {
 		functionName: string;

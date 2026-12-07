@@ -1,6 +1,6 @@
 <!-- Copied from jolly-roger web/src/lib/core/ui/ethereum/Address.svelte, at commit a4082a13; nothing below this line is changed. -->
 <script lang="ts" module>
-	import {cn} from '$lib/core/utils/tailwind';
+	import {cn} from '#lib/core/utils/tailwind/index.js';
 	import type {HTMLAttributes} from 'svelte/elements';
 	import {type VariantProps, tv} from 'tailwind-variants';
 
@@ -43,11 +43,11 @@
 	import CopyIcon from '@lucide/svelte/icons/copy';
 	import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
 	import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
-	import {useRoute, useENS, useBlockExplorer} from '$lib/core/capabilities';
+	import {useRoute, useENS, useBlockExplorer} from '#lib/core/capabilities/index.js';
 	import {createENSNameStore} from './ens';
-	import {createCopyToClipboard} from '$lib/core/ui/clipboard/copy-to-clipboard';
-	import {truncateHex} from '$lib/core/utils/format';
-	import {resolveLinkTo} from '$lib/core/utils/ethereum/blockExplorer';
+	import {createCopyToClipboard} from '#lib/core/ui/clipboard/copy-to-clipboard.js';
+	import {truncateHex} from '#lib/core/utils/format/index.js';
+	import {resolveLinkTo} from '#lib/core/utils/ethereum/blockExplorer.js';
 
 	let {
 		class: className,

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import {fileList} from '$lib/playground/format';
-	import {contractsFromRecords} from '$lib/playground/contracts/records';
-	import {truncateHex} from '$lib/core/utils/format';
-	import type {PlaygroundState} from '$lib/playground/session';
+	import {fileList} from '#lib/playground/format.js';
+	import {contractsFromRecords} from '#lib/playground/contracts/records.js';
+	import {truncateHex} from '#lib/core/utils/format/index.js';
+	import type {PlaygroundState} from '#lib/playground/session.js';
 
 	let {
 		state,

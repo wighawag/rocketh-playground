@@ -3,7 +3,7 @@
 		createCodeEditor,
 		type CodeEditor,
 		type EditorLanguageService,
-	} from '$lib/playground/editor/code-editor';
+	} from '#lib/playground/editor/code-editor.js';
 
 	let {
 		path,

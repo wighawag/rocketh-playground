@@ -1,6 +1,6 @@
 // Copied from jolly-roger web/src/routes/contracts/lib/utils.ts, at commit 8a73e680; nothing below this line is changed.
 import type {Abi, AbiFunction, AbiParameter, AbiStateMutability} from 'viem';
-import {bigIntReplacer} from '$lib/core/utils/format';
+import {bigIntReplacer} from '#lib/core/utils/format/index.js';
 
 export type {AbiFunction};
 

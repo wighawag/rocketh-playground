@@ -3,7 +3,7 @@
 	deployment records' ABIs. Each row follows the layout of jolly-roger's
 	web/src/routes/explorer/components/TransactionItem.svelte (8a73e680): the hash and status, the
 	method and its arguments, from and to, the block on the right. What differs: the rows come
-	decoded from a store ($lib/playground/transactions/transaction-list.ts, which reads and decodes
+	decoded from a store (#lib/playground/transactions/transaction-list.js, which reads and decodes
 	in plain .ts, where that component loads and decodes in its $effect), there is no link to an
 	explorer page (the chain is in the tab: jolly-roger's Address and TransactionHash show the
 	parties and the hash, with their copy button and no link), and a row also lists its events and
@@ -11,20 +11,20 @@
 	Playground.svelte.
 -->
 <script lang="ts">
-	import * as Card from '$lib/shadcn/ui/card';
-	import * as Empty from '$lib/shadcn/ui/empty';
-	import {Button} from '$lib/core/ui/button';
-	import {Spinner} from '$lib/shadcn/ui/spinner/index.js';
+	import * as Card from '#lib/shadcn/ui/card/index.js';
+	import * as Empty from '#lib/shadcn/ui/empty/index.js';
+	import {Button} from '#lib/core/ui/button/index.js';
+	import {Spinner} from '#lib/shadcn/ui/spinner/index.js';
 	import CheckCircleIcon from '@lucide/svelte/icons/check-circle';
 	import XCircleIcon from '@lucide/svelte/icons/x-circle';
 	import HashIcon from '@lucide/svelte/icons/hash';
-	import {formatValue} from '$lib/core/utils/format';
-	import Address from '$lib/core/ui/ethereum/Address.svelte';
-	import TransactionHash from '$lib/core/ui/ethereum/TransactionHash.svelte';
+	import {formatValue} from '#lib/core/utils/format/index.js';
+	import Address from '#lib/core/ui/ethereum/Address.svelte';
+	import TransactionHash from '#lib/core/ui/ethereum/TransactionHash.svelte';
 	import {formatTimestamp} from '../../../routes/explorer/lib/utils';
-	import {transactionListFor} from '$lib/playground/transactions/transaction-list';
-	import {argsText, type Labelled} from '$lib/playground/transactions/decode';
-	import type {PlaygroundSession} from '$lib/playground/session';
+	import {transactionListFor} from '#lib/playground/transactions/transaction-list.js';
+	import {argsText, type Labelled} from '#lib/playground/transactions/decode.js';
+	import type {PlaygroundSession} from '#lib/playground/session.js';
 
 	let {session}: {session: PlaygroundSession} = $props();
 	const list = $derived(transactionListFor(session));

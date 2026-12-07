@@ -1,9 +1,9 @@
 <script lang="ts">
-	import {isRecord, selectedText} from '$lib/playground/format';
+	import {isRecord, selectedText} from '#lib/playground/format.js';
 	import type {
 		PlaygroundSession,
 		PlaygroundState,
-	} from '$lib/playground/session';
+	} from '#lib/playground/session.js';
 	import CodeEditor from './CodeEditor.svelte';
 
 	let {

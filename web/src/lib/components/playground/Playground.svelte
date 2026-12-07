@@ -1,23 +1,23 @@
 <script lang="ts">
-	import {Button} from '$lib/core/ui/button';
-	import * as Dialog from '$lib/shadcn/ui/dialog';
-	import type {PlaygroundSession} from '$lib/playground/session';
+	import {Button} from '#lib/core/ui/button/index.js';
+	import * as Dialog from '#lib/shadcn/ui/dialog/index.js';
+	import type {PlaygroundSession} from '#lib/playground/session.js';
 	import {
 		compilerLabel,
 		lastRunLabel,
 		phaseLabel,
-	} from '$lib/playground/format';
+	} from '#lib/playground/format.js';
 	import {
 		canDownload,
 		createProjectDownload,
-	} from '$lib/playground/project/download';
+	} from '#lib/playground/project/download.js';
 	import {
 		canShare,
 		createProjectShare,
 		tooBigLabel,
-	} from '$lib/playground/project/share';
-	import type {LinkOpener} from '$lib/playground/project/open-link';
-	import {MIGRATION_GUIDE_URL} from '$lib/playground/migration';
+	} from '#lib/playground/project/share.js';
+	import type {LinkOpener} from '#lib/playground/project/open-link.js';
+	import {MIGRATION_GUIDE_URL} from '#lib/playground/migration.js';
 	import FileList from './FileList.svelte';
 	import FileView from './FileView.svelte';
 	import Transcript from './Transcript.svelte';

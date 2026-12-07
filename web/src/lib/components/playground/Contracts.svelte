@@ -3,22 +3,22 @@
 	sent from. The layout is jolly-roger's web/src/routes/contracts/+page.svelte (8a73e680): the
 	contract's name and address, then Read and Write tabs with a card per function. The contract
 	is picked in the file list rather than with that page's select, and the list comes from the
-	deployment records ($lib/playground/contracts/records.ts), not from a generated deployments
-	file. The address is jolly-roger's $lib/core/ui/ethereum/Address.svelte, in full, with its copy
+	deployment records (#lib/playground/contracts/records.js), not from a generated deployments
+	file. The address is jolly-roger's #lib/core/ui/ethereum/Address.svelte, in full, with its copy
 	button, and so is the selected sender's, so it can be pasted into a read. Loaded on demand by
 	Playground.svelte, with viem's ABI and signing code.
 -->
 <script lang="ts">
-	import * as Tabs from '$lib/shadcn/ui/tabs';
-	import * as Empty from '$lib/shadcn/ui/empty';
+	import * as Tabs from '#lib/shadcn/ui/tabs/index.js';
+	import * as Empty from '#lib/shadcn/ui/empty/index.js';
 	import FileCodeIcon from '@lucide/svelte/icons/file-code';
 	import ContractFunction from '../../../routes/contracts/components/ContractFunction.svelte';
 	import {getFunctionSignature} from '../../../routes/contracts/lib/utils';
-	import Address from '$lib/core/ui/ethereum/Address.svelte';
-	import {truncateHex} from '$lib/core/utils/format';
-	import {contractsFromRecords} from '$lib/playground/contracts/records';
-	import {signingAccounts} from '$lib/playground/contracts/accounts';
-	import type {PlaygroundSession} from '$lib/playground/session';
+	import Address from '#lib/core/ui/ethereum/Address.svelte';
+	import {truncateHex} from '#lib/core/utils/format/index.js';
+	import {contractsFromRecords} from '#lib/playground/contracts/records.js';
+	import {signingAccounts} from '#lib/playground/contracts/accounts.js';
+	import type {PlaygroundSession} from '#lib/playground/session.js';
 
 	let {session, name}: {session: PlaygroundSession; name: string} = $props();
 

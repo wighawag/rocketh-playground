@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type {TranscriptLine} from '$lib/playground/session';
+	import type {TranscriptLine} from '#lib/playground/session.js';
 
 	let {lines}: {lines: TranscriptLine[]} = $props();
 	const tone: Record<string, string> = {

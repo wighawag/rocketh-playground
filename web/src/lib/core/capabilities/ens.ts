@@ -1,6 +1,6 @@
 // Copied from jolly-roger web/src/lib/core/capabilities/ens.ts, at commit a4082a13; nothing below this line is changed.
 import {defineCapability} from './define';
-import type {ENSService} from '$lib/core/ens/types';
+import type {ENSService} from '#lib/core/ens/types.js';
 
 /**
  * The ENS capability: resolve names / addresses / avatars.

@@ -1,6 +1,6 @@
 // Copied from jolly-roger web/test/routes/explorer/decoding-parameters.test.ts, at commit a4082a13; nothing below this line is changed.
 // The explorer's decoding and scanning take their contracts and their chain as
-// parameters: nothing here mocks `$lib/deployments-store`, so these modules
+// parameters: nothing here mocks `#lib/deployments-store`, so these modules
 // import without jolly-roger's generated deployments (the rocketh playground
 // copies them as they are).
 import {describe, it, expect, vi, afterEach} from 'vitest';

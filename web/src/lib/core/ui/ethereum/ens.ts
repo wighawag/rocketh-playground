@@ -1,6 +1,6 @@
 // Copied from jolly-roger web/src/lib/core/ui/ethereum/ens.ts, at commit a4082a13; nothing below this line is changed.
 import {writable, type Readable} from 'svelte/store';
-import type {ENSService} from '$lib/core/ens/types';
+import type {ENSService} from '#lib/core/ens/types.js';
 
 export type ENSNameState = {name: string | null; loading: boolean};
 

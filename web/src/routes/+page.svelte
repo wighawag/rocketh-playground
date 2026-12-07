@@ -1,10 +1,10 @@
 <script lang="ts">
 	import {onMount} from 'svelte';
-	import Head from '$lib/Head.svelte';
-	import Playground from '$lib/components/playground/Playground.svelte';
-	import {createPlayground, openSharedLink, SOLC_VERSION} from '$lib';
-	import type {PlaygroundSession} from '$lib/playground/session';
-	import type {LinkOpener} from '$lib/playground/project/open-link';
+	import Head from '#lib/Head.svelte';
+	import Playground from '#lib/components/playground/Playground.svelte';
+	import {createPlayground, openSharedLink, SOLC_VERSION} from '#lib';
+	import type {PlaygroundSession} from '#lib/playground/session.js';
+	import type {LinkOpener} from '#lib/playground/project/open-link.js';
 
 	let session: PlaygroundSession | undefined = $state();
 	let link: LinkOpener | undefined = $state();
