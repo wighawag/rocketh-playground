@@ -111,6 +111,20 @@
 			disabled={!canShare($session.phase) ||
 				$projectShare.status === 'building'}>Share</Button
 		>
+		{#if $session.unloadableChain}
+			<!-- The saved chain cannot be loaded: said here (and in the transcript), and replaced only
+			     when the reader presses this. -->
+			<span data-testid="unloadable-chain" class="text-sm text-red-400"
+				>{$session.error}
+				<Button
+					data-testid="start-fresh-chain"
+					size="sm"
+					variant="destructive"
+					class="ml-2"
+					onclick={() => session.startFresh()}>Start a fresh chain</Button
+				></span
+			>
+		{/if}
 		{#if $projectDownload.status === 'failed'}
 			<span data-testid="download-error" class="text-sm text-red-400"
 				>The download failed: {$projectDownload.error}</span

@@ -169,6 +169,11 @@ export type PlaygroundState = {
 	 * code, and only the runner evaluates it.
 	 */
 	namedAccounts?: Record<string, string>;
+	/**
+	 * The chain saved in this browser could not be loaded (`start()` failed on it): the reader has
+	 * been told, and `startFresh()` is the way on. Their files are untouched.
+	 */
+	unloadableChain?: true;
 };
 
 export type PlaygroundSession = Readable<PlaygroundState> & {
@@ -189,6 +194,12 @@ export type PlaygroundSession = Readable<PlaygroundState> & {
 	 * otherwise). Only while `ready`; does nothing otherwise.
 	 */
 	open(files: ProjectFiles, selected?: string): Promise<void>;
+	/**
+	 * After `start()` failed on a saved chain that cannot be loaded (`unloadableChain`): finish
+	 * starting on a fresh chain at block 0 with no records, saved over the old ones, keeping the
+	 * reader's files. Does nothing otherwise.
+	 */
+	startFresh(): Promise<void>;
 	/** The in-tab chain, for the Contracts view's reads, once it has started. */
 	provider(): ChainProvider | undefined;
 	/**
@@ -203,6 +214,35 @@ export type PlaygroundSession = Readable<PlaygroundState> & {
 
 /** Long transcripts keep their tail: a reader scrolls back a few runs, not a thousand. */
 const TRANSCRIPT_LIMIT = 2000;
+
+/**
+ * THE FORK THE CHAIN RUNS, named rather than left to webevm's default: a saved chain loads only
+ * into a node on its own fork, and webevm moves its default when a fork ships (Cancun to Osaka in
+ * 0.10), which would make every saved chain unloadable on an upgrade. Moving this line does the
+ * same, deliberately: the reader is then told, and offered a fresh chain (`startFresh`).
+ */
+export const EVM_HARDFORK = 'osaka' as const;
+
+/**
+ * webevm's two refusals of a saved chain at creation: one that would replay differently
+ * ("refusing to load the saved chain": a damaged store, two tabs writing it, a webevm that
+ * executes it differently) and one mined on another fork. Matched on the message, the only thing
+ * that crosses from the worker intact. It writes nothing in either case.
+ */
+export function isUnloadableChain(error: unknown): boolean {
+	const message = error instanceof Error ? error.message : String(error);
+	return (
+		message.includes('refusing to load the saved chain') ||
+		message.includes('this state was dumped from a node running hardfork')
+	);
+}
+
+/** What the reader is told when the saved chain cannot be loaded. */
+export const UNLOADABLE_CHAIN_MESSAGE =
+	'The chain saved in this browser can no longer be loaded (it was made by an older version of ' +
+	'the playground, or its saved data is damaged). Your files are kept. Press "Start a fresh ' +
+	'chain" to go on with a new chain at block 0 and no deployment records; the old chain cannot ' +
+	'be recovered.';
 
 const messageOf = (error: unknown) =>
 	error instanceof Error ? error.message : String(error);
@@ -326,6 +366,7 @@ export function createPlaygroundSession(
 		const evmOptions: EVMNodeOptions & {worker: WorkerLike} = {
 			worker: evmWorker,
 			chainId: CHAIN_ID,
+			hardfork: EVM_HARDFORK,
 			// so the Transactions view can replay an older transaction to find a revert's reason
 			stateHistory: {blocks: STATE_HISTORY_BLOCKS},
 			initialBalances: Object.fromEntries(
@@ -520,19 +561,51 @@ export function createPlaygroundSession(
 			typescript = wrap<TypeScriptWorkerApi>(
 				typescriptWorker as unknown as Endpoint,
 			);
-			await startChain(false);
-			await startRunner();
-			// A selected record that is no more (the records are restored by now): the first script.
-			if (
-				!(state.selected in state.files) &&
-				!(state.selected in state.records)
-			)
-				set({selected: firstSelected(state.files)});
-			set({typescriptVersion: await typescript.version});
-			await refreshBlockNumber();
-			set({phase: 'ready'});
-			// After the rest: a run does not need it, and the editor is usable without it.
-			void startLanguageService();
+			try {
+				await startChain(false);
+			} catch (error) {
+				if (!isUnloadableChain(error)) throw error;
+				// TOLD FIRST, replaced only on the reader's word (`startFresh`): webevm wrote nothing.
+				evmWorker?.terminate();
+				evmWorker = undefined;
+				set({
+					phase: 'failed',
+					error: UNLOADABLE_CHAIN_MESSAGE,
+					unloadableChain: true,
+				});
+				say('error', `${UNLOADABLE_CHAIN_MESSAGE} (${messageOf(error)})`);
+				return;
+			}
+			await finishStarting(false);
+		} catch (error) {
+			set({phase: 'failed', error: messageOf(error)});
+			say('error', `The playground could not start: ${messageOf(error)}`);
+		}
+	}
+
+	/** What `start()` does once the chain is up, and `startFresh()` after its fresh chain. */
+	async function finishStarting(fresh: boolean) {
+		await startRunner(fresh);
+		// A selected record that is no more (the records are restored by now): the first script.
+		if (!(state.selected in state.files) && !(state.selected in state.records))
+			set({selected: firstSelected(state.files)});
+		set({typescriptVersion: await typescript!.version});
+		await refreshBlockNumber();
+		set({phase: 'ready'});
+		// After the rest: a run does not need it, and the editor is usable without it.
+		void startLanguageService();
+	}
+
+	async function startFresh() {
+		if (state.phase !== 'failed' || !state.unloadableChain) return;
+		set({phase: 'booting', unloadableChain: undefined, error: undefined});
+		try {
+			await startChain(true);
+			await finishStarting(true);
+			say(
+				'playground',
+				'A fresh chain at block 0 and no deployment records, with your files. The old chain is gone.',
+			);
 		} catch (error) {
 			set({phase: 'failed', error: messageOf(error)});
 			say('error', `The playground could not start: ${messageOf(error)}`);
@@ -786,6 +859,7 @@ export function createPlaygroundSession(
 		stop,
 		reset,
 		open,
+		startFresh,
 		edit,
 		select,
 		provider,

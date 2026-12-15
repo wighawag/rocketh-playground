@@ -63,7 +63,7 @@
 		"vite": "^8.2.4",
 		"vite-plugin-devtools-json": "^1.1.0",
 		"vitest": "^4.1.11",
-		"webevm": "0.9.1"
+		"webevm": "0.11.0"
 	},
 	"scripts": {
 		"prepare": "pnpm generate-pwa-icons && svelte-kit sync || echo ''",

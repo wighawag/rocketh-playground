@@ -14,7 +14,14 @@ import {exposeTypeScript} from '../../../src/lib/playground/typescript/typescrip
 import {exposeEVMNode} from '../../../src/lib/playground/evm/evm-host.js';
 import {serveRunner} from '../../../src/lib/playground/runner/runner-host.js';
 import {
+	createIndexedDBPersistence,
+	createNode,
+	type SerializedState,
+} from 'webevm';
+import {
 	createPlaygroundSession,
+	EVM_HARDFORK,
+	UNLOADABLE_CHAIN_MESSAGE,
 	type PlaygroundSession,
 	type PlaygroundWorkers,
 	type WorkerLike,
@@ -388,6 +395,92 @@ describe('a playground session', {timeout: SESSION_TEST_TIMEOUT}, () => {
 			outcome: 'deployed',
 			sent: 1,
 		});
+	});
+
+	it('tells the reader a saved chain webevm will not replay, keeps their files, and starts a fresh chain only when asked', async () => {
+		const COUNTER = 'contracts/Counter.sol';
+		const edited = TEMPLATE_FILES[COUNTER].replace(
+			'uint public x;',
+			'uint public x; // kept',
+		);
+		const first = await started('u');
+		await first.deploy();
+		first.edit(COUNTER, edited);
+		await first.dispose();
+
+		// A log record that does not follow the one before it, as two tabs writing one chain or a
+		// damaged store leave: webevm refuses the chain rather than replay a different one.
+		const chain = createIndexedDBPersistence({db: 'u-chain'});
+		const saved = await chain.loadLog();
+		const lastSeq = Math.max(
+			saved?.covers ?? 0,
+			...(saved?.records ?? []).map((r) => r.seq),
+		);
+		await chain.appendLog([
+			{
+				format: 1,
+				seq: lastSeq + 1,
+				prev: `0x${'ab'.repeat(32)}`,
+				kind: 'cheat',
+				method: 'evm_setBalance',
+				params: [`0x${'00'.repeat(19)}01`, '0x1'],
+			},
+		]);
+		const before = await chain.loadLog();
+
+		// Told, and nothing replaced: the files are there, the chain is as it was.
+		const again = await started('u');
+		expect(get(again)).toMatchObject({
+			phase: 'failed',
+			unloadableChain: true,
+			error: UNLOADABLE_CHAIN_MESSAGE,
+		});
+		expect(get(again).files[COUNTER]).toBe(edited);
+		expect(
+			lines(again).some((l) => l.includes('can no longer be loaded')),
+		).toBe(true);
+		expect(await chain.loadLog()).toEqual(before);
+
+		// The reader's word: a fresh chain at block 0, no records, their files, and it deploys.
+		await again.startFresh();
+		expect(get(again)).toMatchObject({
+			phase: 'ready',
+			blockNumber: 0,
+			records: {},
+		});
+		expect(get(again).unloadableChain).toBeUndefined();
+		expect(get(again).files[COUNTER]).toBe(edited);
+		expect(await again.deploy()).toMatchObject({outcome: 'deployed', sent: 1});
+	});
+
+	it('tells the reader a chain saved on another fork cannot be loaded (what webevm 0.9 saved)', async () => {
+		const first = await started('f');
+		await first.deploy();
+		await first.dispose();
+		// webevm 0.9 saved one untagged dump naming no fork (every node then ran Cancun)
+		const reader = await createNode({
+			chainId: 31337,
+			hardfork: EVM_HARDFORK,
+			persistence: createIndexedDBPersistence({db: 'f-chain'}),
+		});
+		const {
+			hardfork: _fork,
+			logTip: _tip,
+			unfolded: _unfolded,
+			...dump
+		} = (await reader.dumpState()) as SerializedState & {
+			logTip?: unknown;
+			unfolded?: unknown;
+		};
+		await reader.dispose();
+		await createIndexedDBPersistence({db: 'f-chain'}).save(
+			dump as SerializedState,
+		);
+
+		const again = await started('f');
+		expect(get(again)).toMatchObject({phase: 'failed', unloadableChain: true});
+		await again.startFresh();
+		expect(get(again)).toMatchObject({phase: 'ready', blockNumber: 0});
 	});
 
 	it("opens a link's files as Reset does, on a fresh chain with no records, runs nothing, and a new session starts from them", async () => {
