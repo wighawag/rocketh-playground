@@ -27,7 +27,12 @@ import type {Phase} from '../session.js';
 import {bareProject, startingProject, type ProjectFiles} from './template.js';
 
 /** What opening a link needs of the session. */
-export type OpenableSession = Readable<{phase: Phase; files: ProjectFiles}> & {
+export type OpenableSession = Readable<{
+	phase: Phase;
+	files: ProjectFiles;
+	/** The saved chain could not be loaded: the start waits on the reader's fresh chain. */
+	unloadableChain?: true;
+}> & {
 	open(files: ProjectFiles, selected?: string): Promise<void>;
 };
 
@@ -77,13 +82,18 @@ const sameFiles = (a: ProjectFiles, b: ProjectFiles) => {
 const messageOf = (error: unknown) =>
 	error instanceof Error ? error.message : String(error);
 
-/** Resolves with the session's phase once it is `ready` or `failed`. */
+/**
+ * Resolves with the session's phase once it is `ready` or `failed`. A start that stopped on a saved
+ * chain it cannot load is not settled yet: it goes on when the reader starts a fresh chain, and
+ * the link opens then.
+ */
 function settled(session: OpenableSession): Promise<Phase> {
 	return new Promise((resolve) => {
 		let done = false;
 		let unsubscribe: (() => void) | undefined;
-		unsubscribe = session.subscribe(({phase}) => {
+		unsubscribe = session.subscribe(({phase, unloadableChain}) => {
 			if (done || (phase !== 'ready' && phase !== 'failed')) return;
+			if (phase === 'failed' && unloadableChain) return;
 			done = true;
 			resolve(phase);
 			unsubscribe?.();

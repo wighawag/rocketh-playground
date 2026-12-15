@@ -106,11 +106,15 @@ describe('the fragment without the project', () => {
 
 /** A session that only knows its phase and its files, and records what it is asked to open. */
 function fakeSession(files: ProjectFiles, phase: Phase = 'booting') {
-	const store = writable({phase, files});
+	const store = writable<{
+		phase: Phase;
+		files: ProjectFiles;
+		unloadableChain?: true;
+	}>({phase, files});
 	const opened: ProjectFiles[] = [];
 	const selected: (string | undefined)[] = [];
 	const session: OpenableSession & {
-		become(phase: Phase): void;
+		become(phase: Phase, unloadableChain?: true): void;
 		opened: ProjectFiles[];
 		selected: (string | undefined)[];
 	} = {
@@ -121,7 +125,8 @@ function fakeSession(files: ProjectFiles, phase: Phase = 'booting') {
 			selected.push(select);
 			store.set({phase: 'ready', files: next});
 		},
-		become: (next) => store.update((s) => ({...s, phase: next})),
+		become: (next, unloadableChain?: true) =>
+			store.update((s) => ({...s, phase: next, unloadableChain})),
 		opened,
 		selected,
 	};
@@ -358,5 +363,19 @@ describe('opening a link', () => {
 		expect(get(link)).toMatchObject({status: 'failed'});
 		expect(session.opened).toEqual([]);
 		expect(removed).toEqual([]);
+	});
+
+	it('waits through a saved chain that cannot be loaded, and opens once the reader starts a fresh one', async () => {
+		const session = fakeSession(startingProject());
+		const {link, removed} = opener(session, encodeProject(linked));
+		const begun = link.begin();
+		session.become('failed', true);
+		await Promise.resolve();
+		expect(get(link)).not.toMatchObject({status: 'failed'});
+		session.become('booting');
+		session.become('ready');
+		await begun;
+		expect(session.opened).toEqual([linked]);
+		expect(removed).toEqual([1]);
 	});
 });

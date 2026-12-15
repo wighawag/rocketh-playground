@@ -599,6 +599,8 @@ export function createPlaygroundSession(
 	async function startFresh() {
 		if (state.phase !== 'failed' || !state.unloadableChain) return;
 		set({phase: 'booting', unloadableChain: undefined, error: undefined});
+		// the language service's timings start here, not before the reader's decision
+		startedAt = performance.now();
 		try {
 			await startChain(true);
 			await finishStarting(true);

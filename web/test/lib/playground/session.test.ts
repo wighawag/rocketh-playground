@@ -31,6 +31,7 @@ import {
 	TEMPLATE_FILES,
 } from '../../../src/lib/playground/project/template.js';
 import {TEST_ADDRESSES} from '../../../src/lib/playground/runner/test-keys.js';
+import {CHAIN_ID} from '../../../src/lib/playground/runner/compose-config.js';
 import {
 	MIGRATION_GUIDE_URL,
 	V1_SCRIPT_HINT,
@@ -451,6 +452,12 @@ describe('a playground session', {timeout: SESSION_TEST_TIMEOUT}, () => {
 		expect(get(again).unloadableChain).toBeUndefined();
 		expect(get(again).files[COUNTER]).toBe(edited);
 		expect(await again.deploy()).toMatchObject({outcome: 'deployed', sent: 1});
+
+		// And it sticks: the next session starts on that chain, asking nothing.
+		await again.dispose();
+		const reloaded = await started('u');
+		expect(get(reloaded)).toMatchObject({phase: 'ready', blockNumber: 1});
+		expect(get(reloaded).unloadableChain).toBeUndefined();
 	});
 
 	it('tells the reader a chain saved on another fork cannot be loaded (what webevm 0.9 saved)', async () => {
@@ -459,7 +466,7 @@ describe('a playground session', {timeout: SESSION_TEST_TIMEOUT}, () => {
 		await first.dispose();
 		// webevm 0.9 saved one untagged dump naming no fork (every node then ran Cancun)
 		const reader = await createNode({
-			chainId: 31337,
+			chainId: CHAIN_ID,
 			hardfork: EVM_HARDFORK,
 			persistence: createIndexedDBPersistence({db: 'f-chain'}),
 		});
